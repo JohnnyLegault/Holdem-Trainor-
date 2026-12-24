@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101813">
+<title>Holdem Trainer</title>
+
+<style>
+:root {
+  --bg:#101813;
+  --panel:#1a2820;
+  --felt:#174b35;
+  --gold:#d6ae60;
+  --text:#f4f1e8;
+  --muted:#a8b4a9;
+  --red:#d64d55;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  padding:22px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #344338;
+}
+.logo {font-size:21px;font-weight:800;letter-spacing:1px}
+.logo span {color:var(--gold)}
+main {max-width:600px;margin:auto;padding:18px}
+h1 {font-size:26px;margin:8px 0}
+h2 {font-size:19px}
+p {color:var(--muted);line-height:1.5}
+.panel {
+  background:var(--panel);
+  border:1px solid #344338;
+  border-radius:15px;
+  padding:18px;
+  margin:15px 0;
+}
+.gold {color:var(--gold)}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.stat {
+  background:#101a14;
+  border-radius:10px;
+  padding:12px 5px;
+  text-align:center;
+}
+.stat strong {display:block;font-size:22px;color:var(--gold)}
+.stat small {color:var(--muted)}
+.cards {
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin:25px 0;
+}
+.playing-card {
+  width:90px;
+  height:125px;
+  border-radius:11px;
+  background:#fff;
+  color:#171717;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:10px;
+  font-size:27px;
+  font-weight:800;
+  box-shadow:0 5px 12px #0006;
+}
+.playing-card.red {color:#d42e3b}
+.card-center {font-size:40px;text-align:center}
+.table {
+  background:radial-gradient(ellipse,#216444,#103b2a);
+  border:5px solid #60472e;
+  border-radius:100px;
+  padding:23px 10px;
+  text-align:center;
+  margin:18px 0;
+}
+.table small {color:#d6e5d9}
+button {
+  border:0;
+  border-radius:10px;
+  padding:15px 10px;
+  font-size:15px;
+  font-weight:750;
+  cursor:pointer;
+}
+button:disabled {opacity:.35}
+.actions {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-top:18px;
+}
+.action {background:#304538;color:white}
+.fold {background:#77353a}
+.raise {background:#a47b35;color:white}
+.primary {
+  width:100%;
+  background:var(--gold);
+  color:#17130c;
+  margin-top:12px;
+}
+.result {
+  border-left:4px solid var(--gold);
+  padding:12px;
+  background:#101a14;
+  border-radius:7px;
+  margin-top:15px;
+}
+.hidden {display:none}
+select {
+  background:#101a14;
+  color:white;
+  border:1px solid #526052;
+  border-radius:8px;
+  padding:10px;
+  width:100%;
+  margin-top:8px;
+}
+nav {
+  display:flex;
+  justify-content:space-around;
+  background:#18251d;
+  padding:15px 3px;
+  position:sticky;
+  bottom:0;
+  border-top:1px solid #405044;
+}
+nav button {
+  background:none;
+  color:#c6d0c6;
+  font-size:12px;
+  padding:8px 5px;
+}
+nav button.active {color:var(--gold)}
+footer {
+  text-align:center;
+  color:#829184;
+  font-size:11px;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♠ HOLDEM <span>TRAINER</span></div>
+  <div class="gold">V1.0</div>
+</header>
+
+<main>
+
+<section id="home">
+  <h1>Welcome to the table.</h1>
+  <p>Build your poker instincts. One decision at a time.</p>
+
+  <div class="stats">
+    <div class="stat"><strong id="score">0</strong><small>Correct</small></div>
+    <div class="stat"><strong id="played">0</strong><small>Hands</small></div>
+    <div class="stat"><strong id="accuracy">0%</strong><small>Accuracy</small></div>
+  </div>
+
+  <div class="panel">
+    <h2>♠ Pre-flop Trainer</h2>
+    <p>Practice starting hands, position, and betting decisions.</p>
+    <button class="primary" onclick="startTraining()">START TRAINING</button>
+  </div>
+
+  <div class="panel">
+    <h2>Training objectives</h2>
+    <p>01. Understand starting-hand strength.</p>
+    <p>02. Learn position-based opening ranges.</p>
+    <p>03. Recognize when to check, fold, or raise.</p>
+    <p>04. Understand poker probabilities.</p>
+  </div>
+</section>
+
+<section id="trainer" class="hidden">
+  <h1>Pre-flop Trainer</h1>
+  <p>Analyze your cards and choose your action.</p>
+
+  <div class="panel">
+    <label>Difficulty</label>
+    <select id="difficulty">
+      <option value="beginner">Beginner</option>
+      <option value="intermediate">Intermediate</option>
+      <option value="advanced">Advanced</option>
+    </select>
+    <div class="table">
+      <small>YOUR TABLE POSITION</small>
+      <h2 id="position">BUTTON</h2>
+      <small id="situation">Everyone has folded to you.</small>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="stats">
+      <div class="stat"><strong id="handType">--</strong><small>Hand type</small></div>
+      <div class="stat"><strong id="frequency">--</strong><small>Deal frequency</small></div>
+      <div class="stat"><strong id="grade">--</strong><small>Hand rating</small></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Your decision</h2>
+    <p id="question">What would you do with this hand?</p>
+    <div class="actions">
+      <button class="fold" onclick="choose('fold')">FOLD</button>
+      <button class="action" id="checkButton" onclick="choose('check')">CHECK</button>
+      <button class="raise" onclick="choose('raise')">RAISE</button>
+    </div>
+    <div id="result" class="hidden result"></div>
+    <button id="next" class="primary hidden" onclick="startTraining()">NEXT HAND →</button>
+  </div>
+
+  <button class="primary" style="background:#304538;color:white" onclick="showSection('home')">BACK TO DASHBOARD</button>
+</section>
+
+<section id="learn" class="hidden">
+  <h1>Learning Center</h1>
+  <div class="panel">
+    <h2>Starting hand mathematics</h2>
+    <p>There are 1,326 possible two-card combinations and 169 unique starting-hand classes.</p>
+    <p>Any pocket pair: <b class="gold">5.88%</b></p>
+    <p>Pocket aces: <b class="gold">0.45%</b></p>
+    <p>Any two suited cards: <b class="gold">23.53%</b></p>
+    <p>Flopping a set or better with a pocket pair: <b class="gold">11.8%</b></p>
+  </div>
+  <div class="panel">
+    <h2>Position matters</h2>
+    <p>Later positions can generally open more hands because fewer opponents remain to act.</p>
+    <p>Our initial six-max baseline uses approximate opening ranges of:</p>
+    <p>UTG: 15% · HJ: 20% · CO: 28% · BTN: 45%</p>
+    <p>These are first-in opening benchmarks, not universal optimal strategies.</p>
+  </div>
+</section>
+
+<section id="statsPage" class="hidden">
+  <h1>Your Progress</h1>
+  <div class="panel">
+    <div class="stats">
+      <div class="stat"><strong id="score2">0</strong><small>Correct</small></div>
+      <div class="stat"><strong id="played2">0</strong><small>Played</small></div>
+      <div class="stat"><strong id="accuracy2">0%</strong><small>Accuracy</small></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="active" onclick="showSection('home',this)">⌂<br>HOME</button>
+  <button onclick="showSection('trainer',this);startTraining()">♠<br>TRAIN</button>
+  <button onclick="showSection('learn',this)">▤<br>LEARN</button>
+  <button onclick="showSection('statsPage',this)">▥<br>STATS</button>
+</nav>
+
+<footer>HOLDEM TRAINER · PRACTICE SMARTER</footer>
+
+<script>
+const ranks = ['2','3','4','5','6','7','8','9','T','J','Q','K','A'];
+const suits = ['♠','♥','♦','♣'];
+const suitNames = {'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'};
+const positions = ['UTG','HJ','CO','BTN','SB','BB'];
+
+let hand = [];
+let position = '';
+let recommendation = '';
+let checkAvailable = false;
+let played = 0;
+let correct = 0;
+let answered = false;
+
+function randomCard() {
+  return {
+    rank: ranks[Math.floor(Math.random()*13)],
+    suit: suits[Math.floor(Math.random()*4)]
+  };
+}
+
+function cardKey(c) {
+  return ranks.indexOf(c.rank);
+}
+
+function handInfo() {
+  let a=hand[0], b=hand[1];
+  let high=Math.max(cardKey(a),cardKey(b));
+  let low=Math.min(cardKey(a),cardKey(b));
+  let pair=high===low;
+  let suited=a.suit===b.suit;
+  let gap=high-low;
+  let name=pair ? a.rank+b.rank :
+    a.rank+b.rank+(suited?'s':'o');
+
+  let combos=pair?6:(suited?4:12);
+  let frequency=(combos/1326*100).toFixed(2);
+
+  let score=pair ? 45+high*4 :
+    high*3+low*1.2+(suited?7:0)+
+    (gap===1?5:gap===2?2:0);
+
+  let grade=score>=90?'A':score>=75?'B':
+    score>=60?'C':score>=45?'D':'F';
+
+  let type=pair?'Pocket pair':suited?'Suited':'Offsuit';
+
+  return {name,frequency,score,grade,type,high,low,pair,suited,gap};
+}
+
+function getRecommendation(info) {
+  // Educational heuristic calibrated to published
+  // six-max opening-range widths, not a GTO solver.
+  const thresholds = {
+    UTG:87,HJ:79,CO:70,BTN:59,SB:68,BB:72
+  };
+  return info.score>=thresholds[position]?'raise':
+    position==='BB'?'check':'fold';
+}
+
+function startTraining() {
+  showSection('trainer');
+  hand=[];
+  do {
+    hand=[randomCard(),randomCard()];
+  } while(hand[0].rank===hand[1].rank &&
+          hand[0].suit===hand[1].suit);
+
+  position=positions[Math.floor(Math.random()*positions.length)];
+  let info=handInfo();
+
+  checkAvailable=position==='BB';
+  recommendation=getRecommendation(info);
+  answered=false;
+
+  document.getElementById('position').textContent=position;
+  document.getElementById('situation').textContent=
+    position==='BB'?
+    'Everyone folded. You have the big blind option.':
+    'Everyone folded to you.';
+
+  document.getElementById('handType').textContent=info.type;
+  document.getElementById('frequency').textContent=info.frequency+'%';
+  document.getElementById('grade').textContent=info.grade;
+
+  document.getElementById('cards').innerHTML=hand.map(c=>
+    `<div class="playing-card ${'♥♦'.includes(c.suit)?'red':''}">
+      <div>${c.rank}${c.suit}</div>
+      <div class="card-center">${c.suit}</div>
+      <div>${c.rank}${c.suit}</div>
+    </div>`).join('');
+
+  document.getElementById('checkButton').disabled=!checkAvailable;
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('next').classList.add('hidden');
+}
+
+function choose(action) {
+  if(answered)return;
+  if(action==='check'&&!checkAvailable)return;
+
+  answered=true;
+  played++;
+  if(action===recommendation)correct++;
+
+  let info=handInfo();
+  let result=document.getElementById('result');
+
+  let explanation=recommendation==='raise'?
+    'This hand meets our baseline opening threshold for this position. Raising is the recommended training action.':
+    recommendation==='check'?
+    'This hand falls below our opening threshold. With no outstanding bet in the big blind, checking is the recommended action.':
+    'This hand falls below our baseline opening threshold. Folding avoids entering the pot with a weaker holding.';
+
+  result.innerHTML=`
+    <h2 class="gold">${action===recommendation?'✓ Correct decision':'Not the recommended decision'}</h2>
+    <p><b>Recommended action: ${recommendation.toUpperCase()}</b></p>
+    <p>${explanation}</p>
+    <hr>
+    <p>Starting hand: <b>${info.name}</b></p>
+    <p>Combination frequency: <b>${info.frequency}%</b></p>
+    <p>Hand rating: <b>${info.grade}</b></p>
+    <p><small>Frequency measures the probability of being dealt this exact hand class. It is not your probability of winning.</small></p>
+    <p><small>This recommendation is an educational heuristic, not a solver-derived optimal action.</small></p>
+  `;
+  result.classList.remove('hidden');
+  document.getElementById('next').classList.remove('hidden');
+  updateStats();
+}
+
+function updateStats() {
+  let accuracy=played?Math.round(correct/played*100):0;
+  ['score','score2'].forEach(id=>document.getElementById(id).textContent=correct);
+  ['played','played2'].forEach(id=>document.getElementById(id).textContent=played);
+  ['accuracy','accuracy2'].forEach(id=>document.getElementById(id).textContent=accuracy+'%');
+}
+
+function showSection(id,button) {
+  ['home','trainer','learn','statsPage'].forEach(s=>
+    document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(button)button.classList.add('active');
+  updateStats();
+}
+
+showSection('home');
+</script>
+</body>
+</html>
