@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="claude:search" content="A Texas Hold’em training game against Easy, Normal or Hard bots around an oval table, using hearts as chips. It shows live win odds, short coaching tips for each street, chip animations, sound and music.">
+<title>Hold’em Trainer</title>
+<style>
+:root{--bg:#07130f;--panel:#10251c;--gold:#e8bd60;--gold2:#ffe5a0;--green:#1c6847;--red:#ef5555;--muted:#9db3a5;--line:#315443}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#183d2b,#0b1c14 48%,#050c09);color:#f4f2e9;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
+button,select{font:inherit}
+button{cursor:pointer;border:1px solid #a98038;background:linear-gradient(135deg,#f0ce7c,#b98736);color:#1a160c;font-weight:800;padding:12px 17px;border-radius:11px;transition:transform .15s,filter .15s,box-shadow .2s,opacity .2s}
+button:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 5px 16px #e8bd6033}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.8);transform:none;box-shadow:none}
+button.secondary{background:#183729;color:#e9f1e9;border-color:#456b54}
+button.danger{background:#492323;color:#ffe1e1;border-color:#9a4545}
+button.call{background:linear-gradient(135deg,#8bc8a0,#397b54);color:#07130f;border-color:#75ae83}
+.hidden{display:none!important}
+.home-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center}
+.home-content{width:100%;max-width:480px;animation:homeEnter 1s both}
+.home-emblem{width:145px;height:145px;margin:0 auto 28px;border-radius:50%;border:3px solid #d5a84e;background:radial-gradient(circle at 35% 30%,#286b48,#0b281b 70%);box-shadow:0 0 0 8px #e8bd6014,0 0 45px #e8bd6033,inset 0 0 25px #0008;display:flex;align-items:center;justify-content:center;position:relative;animation:emblemGlow 3s ease-in-out infinite}
+.home-emblem:before{content:"";position:absolute;inset:9px;border:1px solid #e8bd6088;border-radius:50%}
+.home-emblem .spades{font-size:76px;line-height:1;color:#f3d48a;text-shadow:0 5px 15px #0009;animation:spadeFloat 3s ease-in-out infinite}
+.home-title{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:950;letter-spacing:2px;color:var(--gold2);text-shadow:0 3px 20px #e8bd6033;margin:0}
+.home-subtitle{color:#a9c1b0;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin:14px 0 35px}
+.start-button{width:min(100%,260px);padding:17px 25px;font-size:17px;letter-spacing:2px;border-radius:13px;box-shadow:0 7px 25px #0006,0 0 20px #e8bd6022}
+.home-footer{margin-top:50px;color:#668675;font-size:11px;letter-spacing:2px}
+.app{max-width:1100px;margin:auto;padding:15px;animation:screenEnter .55s ease both}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.logo{font-weight:900;letter-spacing:1.5px;color:var(--gold);font-size:22px}
+.sub{color:var(--muted);font-size:12px}
+.panel{background:linear-gradient(145deg,#173729,#0e2118);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 12px 35px #0005}
+.topgrid{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:12px}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+select{background:#07150e;color:white;border:1px solid var(--line);padding:10px;border-radius:10px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#07150e;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;color:var(--muted)}
+.stat b{color:var(--gold);font-size:15px;margin-left:5px}
+.sound-control{display:flex;align-items:center;gap:7px;background:#07150e;border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:#e8d7a9;font-size:12px}
+.sound-control input{width:65px;accent-color:var(--gold)}
+.table-wrap{margin:12px 0 0}
+.table{position:relative;background:radial-gradient(ellipse,#236b48,#155037 55%,#0b3020);border:7px solid #78552a;border-radius:35px;min-height:260px;padding:18px 12px;box-shadow:inset 0 0 0 2px #d1a34c55,0 14px 35px #0007;overflow:hidden}
+.table:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff0c;border-radius:26px;pointer-events:none}
+.table-title{text-align:center;color:#d6e8d8;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.pot-display{width:max-content;max-width:100%;margin:0 auto 12px;padding:7px 15px;border:1px solid #e8bd6088;border-radius:999px;background:#071b12d9;color:#ffe5a0;font-weight:900;font-size:14px;box-shadow:0 0 16px #e8bd6022;transition:transform .2s,box-shadow .2s}
+.pot-display.pot-pop{animation:potPop .45s ease}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:760px;margin:0 auto 12px}
+.seat{background:#091a12d9;border:1px solid #6c9876;border-radius:12px;padding:8px 5px;text-align:center;min-width:0;position:relative;transition:background .2s,border-color .2s,opacity .2s,box-shadow .2s,transform .2s}
+.seat.hero{border:2px solid var(--gold);box-shadow:0 0 15px #e8bd6033}
+.seat.hero-turn{border:2px solid var(--gold2);box-shadow:0 0 0 2px #e8bd6077,0 0 25px #e8bd60aa;background:#203a26;z-index:3}
+.seat.folded{opacity:.4}
+.seat.eliminated{opacity:.28;filter:grayscale(1);border-style:dashed}
+.seatname{font-size:12px;font-weight:800}
+.seatpos{font-size:10px;color:var(--gold);margin-top:3px}
+.seatstate{font-size:10px;color:#b8cbbb;margin-top:4px}
+.seatlife{font-size:12px;color:#ff9ca5;font-weight:900;margin-top:4px;white-space:nowrap}
+.seatcards{display:flex;justify-content:center;gap:4px;margin-top:5px;min-height:39px}
+.street-label{text-align:center;color:#f4d58b;font-weight:900;letter-spacing:2px;font-size:13px;margin:10px 0 5px;transition:color .2s}
+.board{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;min-height:85px;align-items:center}
+.card{width:53px;height:76px;border-radius:8px;background:linear-gradient(145deg,#fff,#e7e7e1);color:#161616;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;box-shadow:0 4px 8px #0005;border:1px solid #ccc;font-family:Georgia,serif;font-weight:bold;position:relative}
+.card .rank{font-size:20px;line-height:1}
+.card .suit{font-size:19px;align-self:flex-end;line-height:1}
+.card.red{color:#c52b35}
+.card.back{background:repeating-linear-gradient(45deg,#173d2b,#173d2b 5px,#245d40 5px,#245d40 10px);border:2px solid #d7b65f}
+.card.small{width:27px;height:38px;padding:3px;font-size:10px;border-radius:5px}
+.card.small .rank,.card.small .suit{font-size:11px}
+.card.dealt{animation:cardDeal .48s cubic-bezier(.2,.8,.3,1) both}
+.card.reveal{animation:cardReveal .55s cubic-bezier(.2,.8,.3,1) both;transform-style:preserve-3d}
+@keyframes cardDeal{0%{opacity:0;transform:translateY(-35px) rotate(-15deg) scale(.65)}70%{opacity:1;transform:translateY(4px) rotate(4deg) scale(1.06)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@keyframes cardReveal{0%{opacity:0;transform:rotateY(90deg) translateY(-12px) scale(.8)}65%{opacity:1;transform:rotateY(-12deg) scale(1.08)}100%{transform:rotateY(0) scale(1)}}
+@keyframes homeEnter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes screenEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes emblemGlow{0%,100%{box-shadow:0 0 0 8px #e8bd6014,0 0 35px #e8bd6022,inset 0 0 25px #0008}50%{box-shadow:0 0 0 11px #e8bd601a,0 0 55px #e8bd6066,inset 0 0 25px #0008}}
+@keyframes spadeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes potPop{0%{transform:scale(1)}40%{transform:scale(1.18);box-shadow:0 0 28px #e8bd60aa}100%{transform:scale(1)}}
+@keyframes goldPulse{0%{transform:scale(1);box-shadow:0 0 0 #e8bd6000}35%{transform:scale(1.12);box-shadow:0 0 24px 8px #f3c75c}70%{transform:scale(1.04);box-shadow:0 0 13px 4px #e8bd60}100%{transform:scale(1);box-shadow:0 0 0 #e8bd6000}}
+@keyframes redPulse{0%{transform:scale(1);box-shadow:0 0 0 #ef555500}35%{transform:scale(1.12);box-shadow:0 0 24px 8px #ef5555}70%{transform:scale(1.04);box-shadow:0 0 13px 4px #ef5555}100%{transform:scale(1);box-shadow:0 0 0 #ef555500}}
+.card.correct{animation:goldPulse .85s ease-in-out 2;border-color:#f3ce6a}
+.card.incorrect{animation:redPulse .85s ease-in-out 2;border-color:#ef5555}
+@keyframes botTurnPulse{0%{transform:scale(1);box-shadow:0 0 0 0 #f3c75c00;border-color:#6c9876}35%{transform:scale(1.09);box-shadow:0 0 22px 7px #f3c75c;border-color:#ffe5a0;background:#254b32}70%{transform:scale(1.04);box-shadow:0 0 15px 4px #e8bd60aa;border-color:#f3ce6a}100%{transform:scale(1);box-shadow:0 0 0 0 #f3c75c00;border-color:#6c9876}}
+.seat.acting{z-index:4;animation:botTurnPulse .6s ease-in-out 1;border-color:var(--gold2)}
+@keyframes answerCorrect{0%{box-shadow:0 0 0 0 #e8bd6000}35%{box-shadow:0 0 24px 7px #e8bd60;border-color:#ffe5a0}100%{box-shadow:0 0 0 0 #e8bd6000}}
+@keyframes answerIncorrect{0%{box-shadow:0 0 0 0 #ef555500}35%{box-shadow:0 0 24px 7px #ef5555;border-color:#ff8585}100%{box-shadow:0 0 0 0 #ef555500}}
+.seat.answer-correct{animation:answerCorrect .85s ease-in-out 2}
+.seat.answer-incorrect{animation:answerIncorrect .85s ease-in-out 2}
+.action-panel{margin:12px 0}
+.action-panel h2{font-size:17px;margin:0 0 5px}
+.action-panel p{font-size:13px;color:var(--muted);margin:0 0 12px}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.actions button{width:100%;padding:13px 7px}
+.actions button:disabled{background:#26332c!important;color:#7d8c82!important;border:1px solid #45564b!important;opacity:.55}
+.actions button:not(:disabled){animation:buttonEnter .25s ease both}
+@keyframes buttonEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.feedback{margin-top:12px;border-radius:12px;padding:12px;background:#07150e;border:1px solid var(--line);font-size:13px;line-height:1.5}
+.feedback.good{border-color:#b18b3f;background:#282313;animation:feedbackIn .35s ease}
+.feedback.bad{border-color:#a74343;background:#2a1414;animation:feedbackIn .35s ease}
+@keyframes feedbackIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.info-tile{background:#091a12;border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0;transition:border-color .2s,transform .2s}
+.info-tile:hover{border-color:#789b77;transform:translateY(-2px)}
+.info-tile h3{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:0 0 7px}
+.info-tile p{font-size:13px;margin:0;color:#e2ebe3;line-height:1.45}
+.info-tile .big{font-size:17px;font-weight:900}
+.bot-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.bot-tile{background:#0a1a12;border:1px solid #345844;border-radius:10px;padding:9px;font-size:12px;animation:feedbackIn .25s ease}
+@keyframes greenRaisePulse{0%{transform:scale(1);background:#0a1a12;box-shadow:0 0 0 0 #36ff8300;border-color:#345844}35%{transform:scale(1.045);background:#123f29;box-shadow:0 0 24px 8px #21ff75aa;border-color:#62ff9a}70%{transform:scale(1.02);background:#0f3422;box-shadow:0 0 16px 5px #21ff7588;border-color:#42e982}100%{transform:scale(1);background:#0a1a12;box-shadow:0 0 0 0 #36ff8300;border-color:#345844}}
+.seat.raised{z-index:2;animation:greenRaisePulse .9s ease-in-out 2}
+.bot-tile.raised{border-color:#45f58a;animation:greenRaisePulse .9s ease-in-out 2}
+.bot-tile.raised b{color:#9dffbd}
+.bot-tile .raise-label{color:#a8ffc2;font-weight:900;text-shadow:0 0 10px #35ff79}
+@keyframes blueShovePulse{0%{transform:scale(1);background:#092033;box-shadow:0 0 0 0 #52caff00;border-color:#367ca0}35%{transform:scale(1.025);background:#10466a;box-shadow:0 0 25px 7px #43caff99;border-color:#83e1ff}70%{transform:scale(1.01);background:#0d3856;box-shadow:0 0 16px 4px #43caff77;border-color:#58cfff}100%{transform:scale(1);background:#092033;box-shadow:0 0 0 0 #43caff00;border-color:#367ca0}}
+.shove-alert{display:none;margin:10px auto 0;max-width:520px;text-align:center;padding:10px 14px;border:1px solid #58cfff;border-radius:12px;background:#092033;color:#bdeeff;font-size:12px;font-weight:900;letter-spacing:.5px}
+.shove-alert.active{display:block;animation:blueShovePulse 1s ease-in-out infinite}
+.note{font-size:11px;color:#9bb1a2;line-height:1.5;margin-top:12px}
+.winner-flash{animation:winnerFlash 1.1s ease-in-out 3}
+@keyframes winnerFlash{0%,100%{box-shadow:0 0 0 #e8bd6000}50%{box-shadow:inset 0 0 35px #e8bd6055,0 0 35px #e8bd6088}}
+@media(max-width:650px){.app{padding:10px}.topgrid{grid-template-columns:1fr}.table{padding:14px 7px;min-height:240px;border-width:5px}.seats{gap:5px}.seat{padding:7px 3px}.seatname{font-size:10px}.card{width:44px;height:65px}.card .rank{font-size:17px}.card .suit{font-size:16px}.info-grid{grid-template-columns:1fr}.bot-list{grid-template-columns:repeat(2,minmax(0,1fr))}.logo{font-size:19px}.actions{gap:6px}.actions button{font-size:13px;padding:13px 4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+.app{max-width:600px}
+.table{height:560px;padding:0;margin:8px 4px;border-radius:46%/28%;border-width:11px;overflow:visible}
+.table:after{border-radius:inherit}.table-title{display:none}
+.seats{position:absolute;inset:0;display:block;margin:0;max-width:none}
+.seat{position:absolute;width:88px;translate:-50% -50%;z-index:1}.seat.hero{width:104px}
+.pot-display,.street-label,.board{position:absolute;left:0;right:0;margin:0 auto}
+.pot-display{top:31%}.street-label{top:40%}
+.board{top:44%;min-height:66px;gap:4px;flex-wrap:nowrap}
+.board .card{width:40px;height:60px}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;padding:9px;margin-bottom:8px}
+.three{display:grid;grid-template-columns:1fr 1.3fr 1fr;text-align:center;font-size:11px;color:var(--muted)}
+.three b{display:block;font-size:20px;color:var(--gold2)}
+#draws{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+#draws span{background:#1c4a35;border-radius:99px;padding:3px 9px;font-size:11px;margin-top:6px;animation:feedbackIn .3s ease}
+.hud .shove-alert{margin-top:6px;padding:5px}
+.odds{display:flex;justify-content:space-between;font-size:12px}
+.seat.winner{border:3px solid #ffe5a0;background:#5a4616;opacity:1;filter:none;animation:winGlow 1s ease-in-out infinite;z-index:5}
+.seat.winner:before{content:"♛ WINNER";display:block;color:#ffe5a0;font-weight:900}
+@keyframes winGlow{50%{box-shadow:0 0 28px 9px #f3c75c}}
+#blurb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;z-index:20;background:#fff3cf;color:#241c08;border-radius:14px;padding:11px 14px;font-weight:700;font-size:13px;box-shadow:0 8px 30px #000a;pointer-events:none;opacity:0;transform:translateY(20px);transition:.3s}
+#blurb.on{opacity:1;transform:none}
+#blurb{position:static;margin:10px 4px;min-height:46px;text-align:center;color:#fff3cf;font-size:13px;letter-spacing:.3px;background:linear-gradient(180deg,#5c8f73b3,#1d4a32a6 48%,#0c2418b3);backdrop-filter:blur(8px);border:1px solid #ffe5a066;border-radius:14px;box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 6px #0006,0 5px 0 #06150e,0 10px 20px #0009;text-shadow:0 2px 2px #000;transform:perspective(500px) rotateX(35deg)}
+#blurb.on{transform:perspective(500px) rotateX(7deg)}
+#gameScreen{padding:6px 8px calc(84px + env(safe-area-inset-bottom,0px))}
+#gameScreen header{display:none}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--gold);font-weight:900}
+.topbar button{padding:6px 14px}
+.hud{position:static;padding:5px 9px;margin-bottom:4px}.three b{font-size:16px}
+.table{height:clamp(440px,calc(100dvh - 300px),560px);margin:4px}
+.seat{padding:4px 3px}.seatpos{font-size:8px}.seat .card.small{height:32px}
+.seat.hero{width:124px;z-index:3}.seat.hero .card.small{width:44px;height:62px}
+.seat.hero .card.small .rank,.seat.hero .card.small .suit{font-size:19px}
+.seat.hero .card:first-child{rotate:-8deg}.seat.hero .card:last-child{rotate:8deg;margin-left:-8px}
+.board{top:43%}#blurb{margin:6px 4px;min-height:40px;padding:9px}
+#actions{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:600px;display:flex;gap:8px;z-index:15;background:#07130fee;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#actions button{flex:1;min-height:56px;font-size:16px}
+.pot-display{z-index:2}
+.chip{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff3b0,#d99a1e);border:2px dashed #7a4d0a;color:#8a1020;font-size:11px;text-align:center;line-height:18px}
+.spark{position:absolute;z-index:6;pointer-events:none;color:#ffe9a0;text-shadow:0 0 8px #ffc93c}
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.seat.acting::after,.seat.hero-turn::after{content:"";position:absolute;inset:-7px;border-radius:17px;padding:4px;pointer-events:none;background:conic-gradient(from var(--turn),#ffe5a0,#e8bd60 90deg,transparent 200deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:turnSpin 1.2s linear infinite}
+@keyframes turnSpin{to{--turn:360deg}}
+.sheet{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 40px) 10px calc(env(safe-area-inset-bottom,0px) + 90px);max-width:580px;margin:auto;overflow-y:auto;overscroll-behavior:contain;z-index:30;background:#0c1d15f7;border:1px solid #e8bd6088;border-radius:18px;padding:12px;box-shadow:0 20px 50px #000c}
+.sheet .close{position:sticky;top:0;float:right;z-index:2;padding:6px 12px}
+.sheet .info-grid{grid-template-columns:1fr;clear:both}
+#gameScreen{padding-bottom:calc(min(56.25vw,26dvh) + 84px + env(safe-area-inset-bottom,0px))}
+#dock{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:600px;z-index:15;background:#07130f;padding:0 8px env(safe-area-inset-bottom,0px)}
+#dock #actions{position:static;padding:6px 0;background:none}#dock #actions button{min-height:48px}
+#window{height:min(56.25vw,26dvh,338px);overflow-y:auto;overscroll-behavior:contain;border:2px solid #e8bd6088;border-radius:14px 14px 0 0;padding:8px;background:#0c1d15}
+#window .info-grid{grid-template-columns:1fr;margin:0 0 8px}
+.hud{display:flex;flex-wrap:wrap}.hud .three{flex:1;font-size:9px}.hud .three b{font-size:13px}#draws,.hud .shove-alert{width:100%;order:3}
+.table{height:clamp(370px,calc(100dvh - 26dvh - 230px),520px)}
+.seat.hero .seatpos{display:none}
+.seat.winner .seatstate{font-size:11px;font-weight:900;color:#fff;background:#8a5a00;border-radius:6px;margin-top:3px}
+.sheet{z-index:30}
+.seat.winner:before{content:"♛";position:absolute;top:-17px;left:0;right:0;font-size:17px;line-height:1}
+.board .card{width:36px;height:54px}
+#window{height:min(33.3vw,18dvh,200px)}
+#gameScreen{padding-bottom:calc(min(33.3vw,18dvh,200px) + 120px + env(safe-area-inset-bottom,0px))}
+#dock #blurb{margin:0 0 2px;min-height:40px}
+.table{height:clamp(390px,calc(100dvh - min(33.3vw,18dvh) - 232px),540px)}
+html{color-scheme:dark}
+#window{transition:height .3s ease;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#window.big{height:min(133.3vw,66dvh,760px)}
+#mini{display:block;margin-left:auto;padding:5px 12px;font-size:12px}
+.table{background:radial-gradient(ellipse at 50% 42%,#2b7d55,#155037 55%,#082418);border-color:#6b4521;box-shadow:0 0 0 3px #c79a45,inset 0 0 0 3px #e8bd6066,inset 0 0 45px #0009,0 16px 34px #000b}
+.table::before{content:"♠ HOLD’EM ♠";position:absolute;left:0;right:0;top:63%;text-align:center;letter-spacing:5px;font:900 14px Georgia,serif;color:#ffffff14}
+.card.back{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#8b1f2f,#4d0d18);border:2px solid #e8bd60}
+.card.back::after{content:"♠";color:#e8bd60;font-size:14px}
+.seat{background:linear-gradient(180deg,#153526f2,#06140ef2);box-shadow:0 4px 10px #0008}
+.sheet:not(.hidden),#mini:not(.hidden){animation:feedbackIn .25s ease}
+#actions button:not(:disabled){box-shadow:inset 0 2px 0 #ffffff55,0 3px 0 #0008}
+#statsScreen{max-width:600px;margin:auto;padding:8px 10px 30px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick h3{margin:4px 0;text-align:center;font-size:13px;color:var(--gold)}
+.suits{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.suits button{padding:8px 0;font-size:20px;background:#f4f2e9;color:#161616;border:2px solid transparent}
+.suits button.red{color:#c52b35}.suits button.on{border-color:#e8bd60;box-shadow:0 0 12px #e8bd60;background:#ffe5a0}
+.wheel{height:132px;margin-top:8px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;background:linear-gradient(#000a,#1c4a35 50%,#000a);text-align:center;scrollbar-width:none}
+.wheel div{height:44px;line-height:44px;scroll-snap-align:center;font:bold 24px Georgia,serif;cursor:pointer}.wheel div.pad{cursor:default}
+#chosen{display:flex;justify-content:center;gap:10px;margin:16px 0}#chosen .card{width:74px;height:106px}#chosen .rank,#chosen .suit{font-size:30px}
+#results .box{background:#10251c;border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:8px}#results .odds{font-size:13px;line-height:1.7}
+#strength{text-align:center;margin:0 0 8px;font-size:11px;color:var(--muted)}#strength b{display:block;font-size:34px;color:var(--gold2)}
+#strength i{display:block;height:8px;border-radius:9px;background:#07150e;overflow:hidden;margin-top:4px}#strength em{display:block;height:100%;width:0;background:linear-gradient(90deg,#ef5555,#e8bd60,#4fd88a);transition:width .4s}
+</style>
+</head>
+<body>
+<section id="homeScreen" class="home-screen">
+<div class="home-content">
+<div class="home-emblem"><div class="spades">♠</div></div>
+<h1 class="home-title">HOLD’EM<br>TRAINER</h1>
+<div class="home-subtitle">Read the table. Master the hand.</div>
+<button id="startGame" class="start-button">START</button>
+<button id="openStats" class="secondary start-button" style="margin-top:14px;font-size:14px">CHECK YOUR CARD STATS</button>
+<div class="home-footer">POKER TRAINING • TEXAS HOLD’EM</div>
+</div>
+</section>
+
+<div id="gameScreen" class="app hidden">
+<header>
+<div><div class="logo">♠ HOLD’EM TRAINER</div><div class="sub">Read the table. Make the decision. Learn the hand.</div></div>
+<div class="controls"><span class="sub">TRAINING MODE</span><button id="newGame" class="secondary">New Game</button></div>
+</header>
+
+<div class="panel hud"><div class="three"><div><b id="hudWin">–</b>Win chance</div><div><b id="hudHand">–</b>Your hand</div><div><b id="hudAcc">–</b>Accuracy</div></div><div id="draws"></div><div class="three" id="money"></div><div id="shoveAlert" class="shove-alert">◆ TRAINER ALERT: RIVER SHOVE RECOMMENDED ◆</div></div>
+<div class="panel topgrid">
+<div class="controls">
+<label for="playerCount">Players at table</label>
+<select id="playerCount">
+<option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6" selected>6 players</option>
+</select>
+<label for="difficulty">Bot skill</label>
+<select id="difficulty">
+<option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option>
+</select>
+<label for="startHearts">Starting hearts <b id="heartsOut">20</b></label>
+<input id="startHearts" type="range" min="10" max="100" step="5" value="20">
+<span class="sub">Applies on New Game</span>
+<button id="newHand">Deal New Hand</button>
+<div class="sound-control">
+<button type="button" id="soundToggle" class="secondary" style="padding:6px 9px">♫ Sound ON</button>
+<label for="soundVolume">Vol.</label>
+<input id="soundVolume" type="range" min="0" max="100" value="55">
+</div>
+</div>
+<div class="stats">
+<div class="stat">Hands <b id="hands">0</b></div>
+<div class="stat">Correct <b id="correct">0</b></div>
+<div class="stat">Accuracy <b id="accuracy">0%</b></div>
+</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+<div class="stats">
+<div class="stat">Dealer <b id="dealerStatus">--</b></div>
+<div class="stat">Small blind <b id="smallBlindStatus">--</b></div>
+<div class="stat">Big blind <b id="bigBlindStatus">--</b></div>
+<div class="stat">Rotation <b>Clockwise</b></div>
+</div>
+</div>
+
+<div class="table-wrap">
+<div class="table" id="pokerTable">
+<div class="table-title">Simulated poker table</div>
+<div class="pot-display" id="potDisplay">♥ POT × 0</div>
+<div class="seats" id="seats"></div>
+<div class="street-label" id="streetLabel">READY TO DEAL</div>
+<div class="board" id="board"></div>
+
+</div>
+</div>
+
+<div id="blurb" aria-live="polite"></div>
+<div class="panel action-panel">
+<h2 id="decisionTitle">Your decision</h2>
+<p id="decisionText">Deal a hand to begin.</p>
+<div class="actions" id="actions"><button type="button" data-action="Start">Start Hand</button></div>
+<div id="feedback" class="feedback hidden"></div>
+<div id="botActions" class="hidden">
+<h3 style="font-size:12px;color:var(--gold);margin:14px 0 7px">OPPONENT ACTIONS THIS STREET</h3>
+<div class="bot-list" id="botList"></div>
+</div>
+</div>
+
+<div class="info-grid">
+<div class="info-tile"><h3>Your hand by the river</h3><div id="odds"></div></div>
+
+<div class="info-tile"><h3>Your hand</h3><p class="big" id="handName">Waiting for cards</p><p id="handDetail">Deal a hand to begin.</p></div>
+<div class="info-tile"><h3>Estimated equity</h3><p class="big" id="equity">--</p><p id="equityDetail">Estimated chance to win against active opponents.</p></div>
+<div class="info-tile"><h3>Table read</h3><p class="big" id="tableRead">Waiting</p><p id="tableReadDetail">Opponent actions appear here after your decision.</p></div>
+</div>
+
+<div class="info-grid">
+<div class="info-tile"><h3>Bluff indicator</h3><p class="big" id="bluffValue">Not evaluated</p><p id="bluffDetail">Bluff analysis appears after the flop.</p></div>
+<div class="info-tile"><h3>River shove</h3><p class="big" id="shoveValue">Not available</p><p id="shoveDetail">Shove recommendation appears after the river.</p></div>
+<div class="info-tile"><h3>Training tip</h3><p id="tip">Pay attention to position, board texture, and the actions in front of you.</p></div>
+</div>
+
+<div class="note">Set starting hearts with the slider, then tap New Game. Blinds are 1 and 2. A raise adds 2 to the current bet, once per player per street. Bots see only their own cards, the board and the betting.</div>
+</div>
+
+<script>
+"use strict";
+
+const SUITS=["♠","♥","♦","♣"];
+const POSITIONS={2:["BTN/SB","BB"],3:["BTN","SB","BB"],4:["BTN","SB","BB","UTG"],5:["BTN","SB","BB","UTG","CO"],6:["BTN","SB","BB","UTG","HJ","CO"]};
+const $=id=>document.getElementById(id);
+
+/* LOCAL SYNTHESIZED SOUND ENGINE */
+const Sound={
+ enabled:true,volume:.55,ctx:null,
+ init(){
+  if(!this.enabled)return;
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   if(!this.ctx)this.ctx=new AC();
+   if(this.ctx.state==="suspended")this.ctx.resume();
+  }catch(e){}
+ },
+ tone(freq,duration=.12,type="sine",volume=.2,slide=0,delay=0){
+  if(!this.enabled||!this.volume)return;
+  this.init();
+  if(!this.ctx)return;
+  const c=this.ctx,t=c.currentTime+delay;
+  const osc=c.createOscillator(),gain=c.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(Math.max(20,freq),t);
+  if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),t+duration);
+  gain.gain.setValueAtTime(.001,t);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.001,volume*this.volume),t+.012);
+  gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+  osc.connect(gain);gain.connect(c.destination);
+  osc.start(t);osc.stop(t+duration+.02);
+ },
+ noise(duration=.1,volume=.12,filter=1800){
+  if(!this.enabled||!this.volume)return;
+  this.init();if(!this.ctx)return;
+  const c=this.ctx,length=Math.ceil(c.sampleRate*duration);
+  const buffer=c.createBuffer(1,length,c.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=Math.random()*2-1;
+  const source=c.createBufferSource(),gain=c.createGain(),low=c.createBiquadFilter();
+  source.buffer=buffer;low.type="lowpass";low.frequency.value=filter;
+  gain.gain.setValueAtTime(volume*this.volume,c.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);
+  source.connect(low);low.connect(gain);gain.connect(c.destination);
+  source.start();source.stop(c.currentTime+duration);
+ },
+ play(name){
+  switch(name){
+   case"gold":[1568,2093,1760,2637,2349].forEach((f,i)=>this.tone(f,.12,"triangle",.09,0,i*.04));this.noise(.18,.07,6000);break;
+   case"click":this.tone(650,.055,"sine",.09);break;
+   case"shuffle":
+    this.noise(.35,.11,2600);
+    setTimeout(()=>this.noise(.3,.09,2200),110);
+    break;
+   case"deal":this.noise(.055,.17,3200);this.tone(850,.045,"triangle",.08,-350);break;
+   case"flip":this.noise(.08,.13,3000);this.tone(540,.09,"sine",.08,250);break;
+   case"chip":this.tone(950,.07,"triangle",.13,-350);this.tone(1350,.09,"sine",.08,0,.055);break;
+   case"raise":this.tone(460,.1,"triangle",.15,280);this.tone(780,.14,"sine",.12,250,.1);break;
+   case"fold":this.noise(.14,.1,900);this.tone(230,.12,"sine",.1,-70);break;
+   case"call":this.tone(560,.07,"triangle",.1,130);break;
+   case"check":this.tone(430,.045,"sine",.055);break;
+   case"correct":
+    this.tone(660,.13,"sine",.16,150);
+    this.tone(880,.17,"sine",.16,180,.12);
+    this.tone(1180,.23,"sine",.15,120,.24);break;
+   case"wrong":this.tone(260,.2,"triangle",.13,-90);break;
+   case"win":
+    [523,659,784,1047].forEach((f,i)=>this.tone(f,.3,"sine",.15,0,i*.13));break;
+   case"showdown":
+    this.tone(392,.24,"triangle",.15,80);
+    this.tone(587,.25,"sine",.13,100,.18);
+    this.tone(784,.35,"sine",.15,150,.37);break;
+   case"eliminate":this.tone(300,.28,"sawtooth",.07,-200);break;
+  }
+ }
+};
+
+const state={
+ players:[],board:[],street:0,button:-1,phase:"idle",heroFolded:false,
+ handNo:0,correct:0,decisions:0,streetEquity:0,botActions:[],
+ lastPlayerCount:0,actionOrder:[],heroOrderIndex:-1,facingRaise:false,
+ streetActions:[],heroAction:"",pot:0,streetBet:0,
+ streetRaiseMade:false,gameOver:false,
+ turnQueue:[],currentActor:-1,turnTimer:null,turnToken:0,
+ roundComplete:false
+};
+
+let deck=[];
+
+function makeDeck(){
+ const d=[];
+ for(const s of SUITS)for(let r=2;r<=14;r++)d.push({r,s});
+ return d;
+}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function draw(){return deck.pop()}
+function cardText(c){
+ if(c.r<=10)return String(c.r);
+ return ({11:"J",12:"Q",13:"K",14:"A"})[c.r];
+}
+function cardHTML(c,small=false){
+ if(!c)return '<div class="card back"></div>';
+ const red=c.s==="♥"||c.s==="♦";
+ return `<div class="card ${red?"red":""} ${small?"small":""}"><span class="rank">${cardText(c)}</span><span class="suit">${c.s}</span></div>`;
+}
+
+/* CARD ANIMATION HELPERS */
+function animateNewCards(){
+ document.querySelectorAll("#board .card").forEach((card,i)=>{
+  card.classList.add("reveal");
+  card.style.animationDelay=(i*.12)+"s";
+ });
+}
+function animateDealing(){
+ document.querySelectorAll("#seats .hero .card").forEach((card,i)=>{
+  card.classList.add("dealt");
+  card.style.animationDelay=(i*.13)+"s";
+ });
+}
+function animatePot(){
+ const pot=$("potDisplay");
+ pot.classList.remove("pot-pop");
+ void pot.offsetWidth;
+ pot.classList.add("pot-pop");
+}
+function animateTable(){
+ $("pokerTable").classList.remove("winner-flash");
+ void $("pokerTable").offsetWidth;
+ $("pokerTable").classList.add("winner-flash");
+}
+
+/* HAND EVALUATION */
+function scoreFive(cards){
+ const vals=cards.map(c=>c.r).sort((a,b)=>b-a),counts={};
+ cards.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);
+ const groups=Object.keys(counts).map(Number).sort((a,b)=>counts[b]-counts[a]||b-a);
+ const flush=cards.every(c=>c.s===cards[0].s),unique=[...new Set(vals)];
+ if(unique.includes(14))unique.push(1);
+ let straight=0;
+ for(let i=0;i<=unique.length-5;i++){
+  if(unique[i]-unique[i+4]===4){straight=unique[i];break}
+ }
+ if(flush&&straight)return [8,straight];
+ if(counts[groups[0]]===4)return [7,groups[0],groups[1]];
+ if(counts[groups[0]]===3&&counts[groups[1]]===2)return [6,groups[0],groups[1]];
+ if(flush)return [5,...vals];
+ if(straight)return [4,straight];
+ if(counts[groups[0]]===3)return [3,groups[0],...groups.slice(1).sort((a,b)=>b-a)];
+ if(counts[groups[0]]===2&&counts[groups[1]]===2){
+  const pairs=groups.filter(r=>counts[r]===2).sort((a,b)=>b-a);
+  return [2,pairs[0],pairs[1],groups.find(r=>counts[r]===1)];
+ }
+ if(counts[groups[0]]===2)return [1,groups[0],...groups.filter(r=>r!==groups[0]).sort((a,b)=>b-a)];
+ return [0,...vals];
+}
+function compare(a,b){
+ for(let i=0;i<Math.max(a.length,b.length);i++){
+  const x=a[i]||0,y=b[i]||0;
+  if(x!==y)return x-y;
+ }
+ return 0;
+}
+function bestHand(cards){
+ if(cards.length<5)return [0];
+ let best=null;
+ for(let a=0;a<cards.length-4;a++)
+ for(let b=a+1;b<cards.length-3;b++)
+ for(let c=b+1;c<cards.length-2;c++)
+ for(let d=c+1;d<cards.length-1;d++)
+ for(let e=d+1;e<cards.length;e++){
+  const score=scoreFive([cards[a],cards[b],cards[c],cards[d],cards[e]]);
+  if(!best||compare(score,best)>0)best=score;
+ }
+ return best;
+}
+const HAND_NAMES=["High card","One pair","Two pair","Three of a kind","Straight","Flush","Full house","Four of a kind","Straight flush"];
+function handName(score){return HAND_NAMES[score[0]]||"High card"}
+
+/* TABLE, POSITIONS AND HEARTS */
+function activePlayers(){return state.players.filter(p=>!p.folded&&!p.eliminated)}
+function opponents(){return state.players.filter((p,i)=>i!==0&&!p.folded&&!p.eliminated)}
+function positionFor(i){
+ const n=state.players.length;
+ if(!n)return "--";
+ return POSITIONS[n][(i-state.button+n)%n];
+}
+function nextLiveSeat(from,steps=1){
+ const n=state.players.length;
+ for(let k=0;k<n;k++){
+  const ix=(from+steps+k)%n;
+  if(state.players[ix]&&!state.players[ix].eliminated)return ix;
+ }
+ return -1;
+}
+function blindPositions(){
+ const n=state.players.length;
+ if(!n)return {small:-1,big:-1};
+ if(n===2){
+  const small=state.players[state.button]?.eliminated?nextLiveSeat(state.button):state.button;
+  return {small,big:nextLiveSeat(small)};
+ }
+ const small=nextLiveSeat(state.button),big=nextLiveSeat(small);
+ return {small,big};
+}
+function playerName(i){return i===0?"You":state.players[i]?.name||"Bot"}
+function updateBlindDisplay(){
+ if(!state.players.length)return;
+ const b=blindPositions();
+ $("dealerStatus").textContent=playerName(state.button);
+ $("smallBlindStatus").textContent=playerName(b.small);
+ $("bigBlindStatus").textContent=playerName(b.big);
+}
+function getBettingOrder(){
+ const n=state.players.length;
+ if(!n)return [];
+ const blinds=blindPositions();
+ let first;
+ if(state.street===0)first=n===2?state.button:nextLiveSeat(blinds.big);
+ else first=nextLiveSeat(state.button);
+ const order=[];
+ if(first<0)return order;
+ for(let step=0;step<n;step++){
+  const seat=(first+step)%n;
+  if(state.players[seat]&&!state.players[seat].folded&&!state.players[seat].eliminated)order.push(seat);
+ }
+ return order;
+}
+function clockwiseOthers(index){
+ const result=[],n=state.players.length;
+ for(let step=1;step<n;step++){
+  const seat=(index+step)%n;
+  const p=state.players[seat];
+  if(p&&!p.folded&&!p.eliminated)result.push(seat);
+ }
+ return result;
+}
+function updatePot(){$("potDisplay").textContent=`♥ POT × ${state.pot}`;
+ const p=state.players[0];if(!p)return;const c=p.folded?0:toCall(p);
+ $("money").innerHTML=`<div><b>${c}</b>To call</div><div><b>${c?Math.round(c/(state.pot+c)*100)+"%":"–"}</b>Equity needed</div><div><b>${activePlayers().length}</b>Players in</div>`}
+function renderSeats(reveal=false){
+ if(state.phase!=="finished"&&state.players[0]?.hole.length&&opponents().length!==state.rivals){state.streetEquity=equityEstimate();updateEquity()}
+ const blinds=blindPositions();
+ $("seats").innerHTML=state.players.map((p,i)=>{
+  const show=i===0||reveal;
+  const cards=show&&p.hole?p.hole.map(c=>cardHTML(c,true)).join(""):'<div class="card back small"></div><div class="card back small"></div>';
+  const badges=[positionFor(i),i===state.button?"DEALER":"",i===blinds.small?"SMALL BLIND":"",i===blinds.big?"BIG BLIND":""].filter(Boolean).join(" • ");
+  const acting=state.phase==="bot-turn"&&state.currentActor===i&&i!==0;
+  const heroTurn=state.phase==="decision"&&state.currentActor===0&&i===0;
+  const status=p.eliminated?"ELIMINATED":p.folded?"Folded":acting?"THINKING…":heroTurn?"YOUR TURN":p.status||"In hand";
+  return `<div class="seat ${i===0?"hero":""} ${p.folded?"folded":""} ${p.eliminated?"eliminated":""} ${p.raisedAnimation?"raised":""} ${acting?"acting":""} ${heroTurn?"hero-turn":""}" data-seat-index="${i}">
+   <div class="seatname">${i===0?"YOU":p.name}</div>
+   <div class="seatpos">${badges}</div>
+   <div class="seatlife">♥ × ${p.hearts}</div>
+   <div class="seatcards">${cards}</div>
+   <div class="seatstate">${status}</div>
+  </div>`;
+ }).join("");
+ const spots={2:[[50,89],[50,11]],3:[[50,89],[14,24],[86,24]],4:[[50,89],[14,27],[50,11],[86,27]],5:[[50,89],[13,73],[24,15],[76,15],[87,73]],6:[[50,89],[13,73],[13,27],[50,11],[87,27],[87,73]]};
+ [...$("seats").children].forEach((el,i)=>{const [x,y]=spots[state.players.length][i];el.style.left=x+"%";el.style.top=y+"%"});
+ [...$("seats").children].forEach((el,i)=>el.classList.toggle("winner",state.phase==="finished"&&(state.winners||[]).includes(state.players[i])));
+ [...$("seats").children].forEach((el,i)=>{if(el.classList.contains("winner"))el.querySelector(".seatstate").textContent=state.winLabels[i]});
+ updateBlindDisplay();
+ updatePot();
+}
+function renderBoard(){
+ $("board").innerHTML=state.board.map(c=>cardHTML(c)).join("");
+ $("streetLabel").textContent=["PRE-FLOP","FLOP","TURN","RIVER","SHOWDOWN"][state.street]||"READY TO DEAL";
+}
+function render(){renderSeats(state.phase==="finished");renderBoard();updateStats()}
+function updateStats(){
+ $("hudAcc").textContent=state.decisions?Math.round(state.correct/state.decisions*100)+"%":"–";
+ $("hands").textContent=state.handNo;
+ $("correct").textContent=state.correct;
+ $("accuracy").textContent=state.decisions?Math.round(state.correct/state.decisions*100)+"%":"0%";
+}
+
+/* TIMER AND TURN-CONTROLLER SAFETY */
+function clearTurnController(){
+ state.turnToken++;
+ if(state.turnTimer!==null){
+  clearTimeout(state.turnTimer);
+  state.turnTimer=null;
+ }
+ state.turnQueue=[];
+ state.currentActor=-1;
+ state.roundComplete=false;
+}
+function isLivePlayer(index){
+ const p=state.players[index];
+ return !!p&&!p.folded&&!p.eliminated;
+}
+
+/* HEART COMMITMENT AND STREET RESET */
+let blurbTimer;
+function blurb(t){const b=$("blurb");b.textContent=t;b.classList.add("on");clearTimeout(blurbTimer);blurbTimer=setTimeout(()=>b.classList.remove("on"),5000)}
+function toCall(p){return Math.min(p.hearts,Math.max(0,state.streetBet-p.streetHeart))}
+function commitHeart(p,n=1){
+ n=Math.min(n,p?p.hearts:0);
+ if(!p||p.folded||p.eliminated||n<=0)return false;
+ p.hearts-=n;p.streetHeart+=n;p.totalCommitted+=n;state.pot+=n;
+ updatePot();animatePot();Sound.play("chip");
+ const seat=state.players.indexOf(p);setTimeout(()=>flyChips(seat,n),60);return true;
+}
+function resetStreetCommitments(){
+ state.streetBet=0;
+ state.streetRaiseMade=false;
+ state.facingRaise=false;
+ state.players.forEach(p=>{
+  p.streetHeart=0;
+  p.raisedThisStreet=false;
+  p.raisedAnimation=false;
+ });
+}
+
+/* EQUITY */
+function preflopStrength(hole){
+ const [a,b]=hole.map(c=>c.r).sort((x,y)=>y-x),pair=a===b,suited=hole[0].s===hole[1].s,gap=a-b;
+ let v=(a+b)/28;
+ if(pair)v=.48+(a/14)*.5;
+ else{
+  if(suited)v+=.08;
+  if(gap===1)v+=.08;
+  if(gap===2)v+=.035;
+  if(a>=11&&b>=10)v+=.12;
+  if(a===14)v+=.1;
+  if(a<=8&&b<=6)v-=.08;
+ }
+ return Math.max(.05,Math.min(.98,v));
+}
+function equityEstimate(){
+ const rivals=opponents();
+ if(!rivals.length)return 1;
+ const known=[...state.players[0].hole,...state.board];
+ const made=Array(9).fill(0);
+ const remaining=makeDeck().filter(c=>!known.some(k=>k.r===c.r&&k.s===c.s));
+ const needed=5-state.board.length;
+ let wins=0,ties=0;
+ const trials=1500;
+ for(let t=0;t<trials;t++){
+  const pool=shuffle([...remaining]),runout=[...state.board];
+  for(let i=0;i<needed;i++)runout.push(pool.pop());
+  const heroScore=bestHand([...state.players[0].hole,...runout]);
+  made[heroScore[0]]++;
+  const scores=rivals.map(()=>bestHand([pool.pop(),pool.pop(),...runout])),all=[heroScore,...scores];
+  let top=all[0];
+  for(const s of all)if(compare(s,top)>0)top=s;
+  if(compare(heroScore,top)===0){
+   const winners=all.filter(s=>compare(s,top)===0).length;
+   if(winners===1)wins++;else ties+=1/winners;
+  }
+ }
+ state.made=made.map(v=>v/trials);
+ return (wins+ties)/trials;
+}
+function liveStats(){
+ const hole=state.players[0].hole,b=state.board,all=[...hole,...b],tags=[];
+ const un=makeDeck().filter(c=>!all.some(k=>k.r===c.r&&k.s===c.s));
+ const run=cs=>{const s=new Set(cs.map(c=>c.r));if(s.has(14))s.add(1);for(let h=5;h<15;h++)if([0,1,2,3,4].every(i=>s.has(h-i)))return true;return false};
+ const add=(name,n)=>{const u=un.length,next=n/u,river=b.length===3?1-(u-n)*(u-1-n)/(u*(u-1)):next;tags.push(`${name}: ${n} outs · ${Math.round(next*100)}% next · ${Math.round(river*100)}% by river`)};
+ if((b.length===3||b.length===4)&&!state.heroFolded){
+  const now=bestHand(all)[0];
+  if(now<5&&SUITS.some(s=>all.filter(c=>c.s===s).length===4&&hole.some(c=>c.s===s)))add("Flush draw",un.filter(c=>[5,8].includes(bestHand([...all,c])[0])).length);
+  if(now<4){const o=un.filter(c=>run([...all,c])&&!run([...b,c]));if(o.length)add(new Set(o.map(c=>c.r)).size>1?"Open-ended / double straight draw":"Gutshot draw",o.length)}
+ }
+ if(SUITS.some(s=>b.filter(c=>c.s===s).length>2))tags.push("⚠ Flush possible on board");
+ if(new Set(b.map(c=>c.r)).size<b.length)tags.push("⚠ Paired board");
+ $("draws").innerHTML=tags.map(t=>`<span>${t}</span>`).join("");
+ $("odds").innerHTML=state.made.map((v,i)=>v?`<div class="odds"><span>${HAND_NAMES[i]}</span><span>${(v*100).toFixed(1)}%</span></div>`:"").join("");
+ $("hudWin").textContent=state.heroFolded?"–":Math.round(state.streetEquity*100)+"%";
+ $("hudHand").textContent=state.heroFolded?"Folded":b.length?handName(bestHand(all)):hole[0].r===hole[1].r?"Pocket pair":"High card";
+ state.rivals=opponents().length;
+}
+function updateEquity(){
+ liveStats();
+ $("equity").textContent=Math.round(state.streetEquity*100)+"%";
+ $("equityDetail").textContent=`Estimated share against ${opponents().length} active opponent(s), with their cards unknown.`;
+}
+
+/* BOARD AND STRATEGY */
+function boardTexture(){
+ const b=state.board;
+ if(b.length<3)return "preflop";
+ const suits={};
+ b.forEach(c=>suits[c.s]=(suits[c.s]||0)+1);
+ const ranks=b.map(c=>c.r),paired=new Set(ranks).size<ranks.length,flushDraw=Object.values(suits).some(v=>v>=3);
+ const sorted=[...new Set(ranks)].sort((a,b)=>a-b);
+ let connected=false;
+ for(let i=0;i<sorted.length-2;i++)if(sorted[i+2]-sorted[i]<=4)connected=true;
+ return {paired,flushDraw,connected};
+}
+function bluffAdvice(){
+ const s=bluffSpot(state.players[0]);
+ return {yes:s.yes,text:s.yes?`${s.why}. Needs folds ${Math.round(s.need*100)}% of the time to break even.`:s.why+"."};
+}
+function updateBluff(){
+ const b=bluffAdvice();
+ $("bluffValue").textContent=b.yes?"CONSIDER BLUFF":"NO BLUFF";
+ $("bluffDetail").textContent=b.text;
+}
+function shoveAdvice(){
+ const equity=state.streetEquity,score=bestHand([...state.players[0].hole,...state.board]),made=score[0],active=opponents().length;
+ if(state.street!==3)return {value:"Not available",detail:"The shove recommendation appears after the river."};
+ if(!active)return {value:"No opponents",detail:"Everyone else has folded."};
+ if(equity>=.72&&made>=2)return {value:"SHOVE CANDIDATE",detail:"Strong estimated equity and a made hand make a value shove worth considering. Real shove decisions still require stack and pot information."};
+ if(equity>=.58&&made>=1)return {value:"POSSIBLE VALUE SHOVE",detail:"You may be ahead often, but this depends on what opponents will call with."};
+ if(equity<.18&&made===0)return {value:"AVOID SHOVING",detail:"Your hand has little showdown value and weak equity. A bluff shove would need credible fold equity."};
+ if(equity<.3)return {value:"HIGH-RISK SHOVE",detail:"Your estimated equity is low. Without reliable evidence opponents will fold, this is usually a poor shove candidate."};
+ return {value:"MIXED / CAUTION",detail:"The hand does not show a clear shove signal. The app cannot calculate an exact shove threshold without pot and stack sizes."};
+}
+function updateShove(){
+ const a=shoveAdvice();
+ $("shoveValue").textContent=a.value;
+ $("shoveDetail").textContent=a.detail;
+ const alert=$("shoveAlert");
+ const recommended=state.street===3&&(a.value==="SHOVE CANDIDATE"||a.value==="POSSIBLE VALUE SHOVE");
+ alert.classList.toggle("active",recommended);
+ alert.textContent=recommended?"◆ TRAINER ALERT: RIVER SHOVE RECOMMENDED ◆":"";
+}
+
+/* OPPONENT MODEL */
+function strengthScore(player){
+ if(state.board.length===0)return preflopStrength(player.hole);
+ const score=bestHand([...player.hole,...state.board]);
+ return score[0]/8+(score[1]||0)/150;
+}
+function riverShowdownStatus(player){
+ if(state.board.length!==5)return null;
+ const own=bestHand([...player.hole,...state.board]);
+ const rivals=state.players.filter(p=>p!==player&&!p.folded&&!p.eliminated);
+ if(!rivals.length)return {own,winning:true,tied:false,category:own[0]};
+ const scores=rivals.map(p=>bestHand([...p.hole,...state.board]));
+ let best=own;
+ for(const score of scores)if(compare(score,best)>0)best=score;
+ const winning=compare(own,best)===0,tied=winning&&scores.some(score=>compare(score,own)===0);
+ return {own,winning,tied,category:own[0]};
+}
+function canPlayerRaise(p){
+ return !!p&&!p.folded&&!p.eliminated&&!(state.street===0&&$("difficulty").value==="easy")&&!p.raisedThisStreet&&p.hearts>Math.max(0,state.streetBet-p.streetHeart);
+}
+function bluffSpot(p){
+ const b=state.board,no=why=>({yes:false,why});
+ const opp=state.players.filter(o=>o!==p&&!o.folded&&!o.eliminated);
+ if(b.length<3)return no("No bluffs pre-flop");
+ if(!canPlayerRaise(p)||toCall(p))return no("Don't bluff into a raise");
+ if(opp.length>2)return no("Too many players to bluff");
+ if($("difficulty").value==="easy")return no("Easy bots call a lot");
+ const all=[...p.hole,...b],made=bestHand(all)[0],ranks=b.map(c=>c.r),counts=ranks.map(r=>ranks.filter(x=>x===r).length),same=Math.max(...counts);
+ const flush=SUITS.some(s=>b.filter(c=>c.s===s).length>2),set=new Set(ranks);if(set.has(14))set.add(1);
+ let straight=false;for(let l=1;l<11;l++)if([0,1,2,3,4].filter(i=>set.has(l+i)).length>2)straight=true;
+ let draw="";
+ if(b.length<5){
+  if(made<5&&SUITS.some(s=>all.filter(c=>c.s===s).length===4&&p.hole.some(c=>c.s===s)))draw="flush draw";
+  else if(made<4){const a=new Set(all.map(c=>c.r));if(a.has(14))a.add(1);for(let l=1;l<11;l++)if([0,1,2,3,4].filter(i=>a.has(l+i)).length===4)draw="straight draw"}
+ }
+ const boardRank=same===4?7:same===3?3:counts.filter(c=>c===2).length>2?2:same===2?1:0;
+ if(made>boardRank&&made>1)return no("Your hand is strong: bet for value");
+ const scare=[];
+ if(flush)scare.push("flush possible");
+ if(straight)scare.push("straight possible");
+ if(same>=3)scare.push("4-of-a-kind possible");else if(same===2)scare.push("trips possible");
+ if(ranks.includes(14))scare.push("ace on board");
+ if(!scare.length&&!draw)return no("Dry board, no story to tell");
+ const bet=2,need=bet/(state.pot+bet);
+ const each=Math.min(.7,.3+.12*scare.length+(b.length===5?.05:0)-(opp.some(o=>o.aggr)?.15:0));
+ const fold=Math.pow(Math.max(.05,each),opp.length);
+ const why=[draw&&"semi-bluff "+draw,...scare].filter(Boolean).slice(0,2).join(" + ");
+ return fold+(draw?.15:0)>need?{yes:true,why,need,draw}:no("Not enough folds expected");
+}
+function sampleEquity(p,useReads,T=250){
+ const rivals=state.players.filter(o=>o!==p&&!o.folded&&!o.eliminated);
+ const un=makeDeck().filter(c=>![...p.hole,...state.board].some(k=>k.r===c.r&&k.s===c.s));
+ let win=0;
+ for(let t=0;t<T;t++){
+  const d=[...un],take=()=>d.splice(Math.random()*d.length|0,1)[0];
+  const hands=rivals.map(o=>{let hand=[take(),take()];
+   if(useReads&&o.aggr)for(let k=0;k<4&&preflopStrength(hand)<.62;k++){d.push(...hand);hand=[take(),take()]}
+   return hand});
+  const run=[...state.board];while(run.length<5)run.push(take());
+  const mine=bestHand([...p.hole,...run]);let share=1;
+  for(const x of hands){const c=compare(bestHand([...x,...run]),mine);if(c>0){share=0;break}if(!c)share*=.5}
+  win+=share;
+ }
+ return win/T;
+}
+function chen(hole){
+ const [hi,lo]=hole.map(c=>c.r).sort((a,b)=>b-a),base={14:10,13:8,12:7,11:6}[hi]||hi/2;
+ if(hi===lo)return Math.max(5,Math.ceil(base*2));
+ const gap=hi-lo-1;
+ return Math.ceil(base+(hole[0].s===hole[1].s?2:0)-[0,1,2,4,5][Math.min(gap,4)]+(gap<2&&hi<12?1:0));
+}
+function botDecision(p){
+ const level=$("difficulty").value,call=toCall(p),can=canPlayerRaise(p),roll=Math.random();
+ const fair=1/activePlayers().length,price=call/(state.pot+call||1),late=["BTN","CO","BTN/SB"].includes(positionFor(state.players.indexOf(p)));
+ const raise=x=>can&&x?"Raises":null,stay=x=>!call?"Checks":x?"Calls":"Folds";
+ // Easy: loose and passive, judges only its own cards
+ if(level==="easy"){
+  const made=state.board.length?bestHand([...p.hole,...state.board])[0]:0;
+  return raise(made>=2&&roll<.35)||stay(made>0||chen(p.hole)>4||roll<.45);
+ }
+ const hard=level==="hard";
+ // Pre-flop: starting-hand points, Hard also uses position
+ if(!state.board.length){
+  const pts=chen(p.hole)+(hard&&late?1.5:0);
+  return raise(pts>=10||(hard&&late&&pts>=8&&roll<.5))||stay(pts>=(state.streetRaiseMade?8:hard?6:5)||(price<.2&&pts>=5));
+ }
+ // Post-flop: equity against price; Hard reads raisers, semi-bluffs, traps and adapts
+ const eq=sampleEquity(p,hard),spot=bluffSpot(p),hero=state.players[0];
+ const folder=hard&&(hero.faced||0)>3&&hero.gaveUp/hero.faced>.5;
+ if(hard&&eq>.85&&state.board.length===3&&!call&&roll<.35)return "Checks";
+ return raise(eq>fair*(hard?1.3:1.5)&&roll<.85)
+  ||raise(!call&&spot.yes&&roll<(hard?(folder?.8:late?.6:.4):.15))
+  ||stay(eq>=price+(hard?.03:-.04)||(hard&&spot.draw&&eq>=price-.08));
+}
+function applyPlayerAction(index,requested){
+ const p=state.players[index];
+ if(!isLivePlayer(index))return {action:"Skipped",raised:false};
+ const call=toCall(p);let action=requested,text,raised=false;
+ if(index===0&&call){p.faced=(p.faced||0)+1;p.gaveUp=(p.gaveUp||0)+(action==="Folds"?1:0)}
+ if(action==="Raises"&&!canPlayerRaise(p))action=call?"Calls":"Checks";
+ if(action==="Raises"){
+  const before=state.streetBet;commitHeart(p,before+2-p.streetHeart);
+  state.streetBet=Math.max(before,p.streetHeart);p.raisedThisStreet=p.raisedAnimation=p.aggr=true;
+  state.streetRaiseMade=raised=true;p.raises++;text=`Raises to ${p.streetHeart}`;Sound.play("raise");
+  state.turnQueue=clockwiseOthers(index);
+ }else if(call&&action!=="Folds"){action="Calls";commitHeart(p,call);text=`Calls ${call}`;Sound.play("call")}
+ else if(call){p.folded=true;text="Folded";Sound.play("fold")}
+ else{action="Checks";text="Checks";Sound.play("check")}
+ p.status=text;
+ state.streetActions.push({name:p.name,action,displayAction:text,position:positionFor(index)});
+ state.facingRaise=state.streetRaiseMade;
+ return {action,raised};
+}
+function updateBotDisplay(){
+ $("botList").innerHTML=state.streetActions.length?state.streetActions.map(x=>{
+  const raised=x.action==="Raises"&&x.name!=="You";
+  return `<div class="bot-tile ${raised?"raised":""}"><b>${x.name} · ${x.position}</b><span class="${raised?"raise-label":""}">${x.displayAction||x.action}</span></div>`;
+ }).join(""):'<div class="bot-tile">No opponents have acted yet.</div>';
+ $("botActions").classList.remove("hidden");
+ const raises=state.streetActions.filter(x=>x.action==="Raises").length;
+ const folds=state.streetActions.filter(x=>x.action==="Folds").length;
+ $("tableRead").textContent=raises?`${raises} raise(s)`:folds?`${folds} fold(s)`:"Checks / calls";
+ $("tableReadDetail").textContent="Actions are listed in clockwise betting order for this street.";
+}
+
+/* PLAYER ACTION CONTROLS */
+function betAmount(label){
+ const p=state.players[0];if(!p)return "";
+ const n=label==="Call"?toCall(p):label==="Raise"?Math.min(p.hearts,state.streetBet+2-p.streetHeart):0;
+ return n>0?` ${n} ♥`:"";
+}
+function potShake(){$("potDisplay").animate([0,-7,6,-4,3,0].map(x=>({translate:`${x}px 0`})),350)}
+function flyChips(seat,count,toWinner){
+ const table=$("pokerTable"),el=document.querySelector(`[data-seat-index="${seat}"]`);
+ if(!el||!el.offsetWidth)return;
+ const base=table.getBoundingClientRect(),mid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2-base.left-table.clientLeft,r.top+r.height/2-base.top-table.clientTop]};
+ let a=mid(el),b=mid($("potDisplay"));if(toWinner)[a,b]=[b,a];
+ for(let i=0;i<Math.min(count,8);i++){
+  const c=document.createElement("div");c.className="chip";c.textContent="♥";table.appendChild(c);
+  c.animate([{left:a[0]+"px",top:a[1]+"px"},{left:b[0]+"px",top:b[1]+"px"}],{duration:550,delay:i*80,easing:"ease-in-out",fill:"both"}).onfinish=()=>{c.remove();if(!toWinner&&i===0){potShake();Sound.play("gold")}};
+ }
+}
+function sparkle(){
+ const table=$("pokerTable"),pot=$("potDisplay");potShake();Sound.play("gold");
+ for(let i=0;i<12;i++){
+  const s=document.createElement("span");s.className="spark";s.textContent="✦";
+  s.style.left=pot.offsetLeft+Math.random()*pot.offsetWidth+"px";s.style.top=pot.offsetTop+Math.random()*pot.offsetHeight-6+"px";table.appendChild(s);
+  s.animate([{opacity:0,scale:.3},{opacity:1,scale:1.5,rotate:"90deg"},{opacity:0,scale:.2,translate:"0 -18px"}],{duration:800,delay:i*55,fill:"both"}).onfinish=()=>s.remove();
+ }
+}
+function showActions(labels,disabledLabels=[]){
+ const styles={Call:"call",Raise:"",Check:"secondary",Fold:"danger",Continue:"secondary","Deal New Hand":""};
+ $("actions").innerHTML=labels.map(label=>{
+  const disabled=disabledLabels.includes(label);
+  return `<button type="button" data-action="${label}" class="${styles[label]||""}" ${disabled?"disabled aria-disabled=\"true\"":""}>${label}${betAmount(label)}</button>`;
+ }).join("");
+}
+function updateHeroActions(){
+ const hero=state.players[0],call=toCall(hero),raise=canPlayerRaise(hero)?["Raise"]:[];
+ showActions(call?["Call",...raise,"Fold"]:["Check",...raise]);
+ $("decisionText").textContent=call?`${call} heart(s) to call into a pot of ${state.pot}.`:"Nothing to call.";
+ state.rec=decisionRecommendation();
+ blurb(state.rec.hint);
+}
+
+/* DECISION COACH */
+function decisionRecommendation(){
+ const hero=state.players[0],call=toCall(hero),can=canPlayerRaise(hero),n=activePlayers().length,fair=1/n;
+ const eq=sampleEquity(hero,true,1200),need=call/(state.pot+call||1),pct=x=>Math.round(x*100)+"%";
+ const late=["BTN","CO","BTN/SB"].includes(positionFor(0)),all=[...hero.hole,...state.board],score=bestHand(all);
+ let draw="";
+ if(state.street===1||state.street===2){
+  if(score[0]<5&&SUITS.some(s=>all.filter(c=>c.s===s).length===4&&hero.hole.some(c=>c.s===s)))draw="flush draw";
+  else if(score[0]<4){
+   const ranks=new Set(all.map(c=>c.r));if(ranks.has(14))ranks.add(1);
+   for(let low=1;low<=10;low++)if([0,1,2,3,4].filter(i=>ranks.has(low+i)).length===4)draw="straight draw";
+  }
+ }
+ const hand=!state.street?(hero.hole[0].r===hero.hole[1].r?"pocket pair":hero.hole.map(cardText).join("-")+(hero.hole[0].s===hero.hole[1].s?" suited":"")):handName(score).toLowerCase()+(draw?" with a "+draw:"");
+ const facts=`${hand}, ${late?"late":"early/middle"} position, ${n-1} opponent(s): about ${pct(eq)} against their likely hands.`;
+ const out=(best,acceptable,why,tag)=>({best,acceptable,reason:`${why} (${facts})`,hint:`${street}: ${best} · ${tag||(draw?draw:best==="Raise"?"value hand":call?pct(eq)+" vs "+pct(need):best==="Check"?"keep pot small":"not enough equity")}`});
+ const street=["PRE-FLOP","FLOP","TURN","RIVER"][state.street];
+ const tip=(best,ok,why,short)=>({best,acceptable:ok,reason:`${why} (${facts})`,hint:`${street}: ${best} · ${short}`});
+ if(!state.street){
+  const pts=chen(hero.hole)+(late?1:0);
+  if(can&&pts>=10)return tip("Raise",["Raise"],"A premium starting hand.","premium hand");
+  if(!call)return tip("Check",["Check"],"You can see the flop for free.","free flop");
+  if(pts>=(state.streetRaiseMade?8:6)||(need<.2&&pts>=5))return tip("Call",["Call"],"Playable for this price and position.","playable hand");
+  return tip("Fold",["Fold"],"Too weak for the price.","weak hand");
+ }
+ const strong=fair*(late?1.25:1.4);
+ if(can&&eq>strong)return out("Raise",eq>strong*1.15?["Raise"]:["Raise",call?"Call":"Check"],"You're well ahead of an even share, so raise for value.");
+ const spot=bluffSpot(hero);updateBluff();
+ if(spot.yes&&eq<=strong)return out("Raise",["Raise","Check"],`Bluff spot: ${spot.why}. It needs folds ${pct(spot.need)} of the time; checking is the safer option.`,"BLUFF: "+spot.why);
+ if(!call){
+  if(can&&draw&&late&&n<=3)return out("Check",["Check","Raise"],"Check for a free card. A semi-bluff raise is also fine here.");
+  return out("Check",["Check"],draw?"Take the free card and try to complete your draw.":"Check and keep the pot small.");
+ }
+ const price=`Calling needs ${pct(need)}.`;
+ if(draw&&eq>=need-.08)return out("Call",["Call"],`${price} Your draw can win more later, so call.`);
+ if(Math.abs(eq-need)<.04)return out(late?"Call":"Fold",["Call","Fold"],`${price} It's a close spot, so either is reasonable.`);
+ if(eq>need)return out("Call",["Call"],`${price} You have enough, so call.`);
+ return out("Fold",["Fold"],`${price} You don't have enough, so fold.`);
+}
+function legalActions(){
+ const hero=state.players[0];
+ if(!hero||!isLivePlayer(0))return [];
+ const a=toCall(hero)?["Call","Fold"]:["Check"];
+ if(canPlayerRaise(hero))a.push("Raise");
+ return a;
+}
+function animateCards(correct){
+ const nodes=[...document.querySelectorAll("#board .card"),...document.querySelectorAll("#seats .hero .card")];
+ nodes.forEach(node=>{
+  node.classList.remove("correct","incorrect");
+  void node.offsetWidth;
+  node.classList.add(correct?"correct":"incorrect");
+ });
+}
+function animateHeroSeat(correct){
+ const seat=document.querySelector('[data-seat-index="0"]');
+ if(!seat)return;
+ seat.classList.remove("answer-correct","answer-incorrect");
+ void seat.offsetWidth;
+ seat.classList.add(correct?"answer-correct":"answer-incorrect");
+}
+
+/* CENTRAL SEQUENTIAL TURN CONTROLLER */
+function prepareBettingOrder(){
+ state.actionOrder=getBettingOrder();
+ state.heroOrderIndex=state.actionOrder.indexOf(0);
+ state.turnQueue=[...state.actionOrder];
+ state.currentActor=-1;
+ state.streetActions=[];
+ state.facingRaise=state.streetRaiseMade;
+ state.roundComplete=false;
+ updateBotDisplay();
+}
+function completeBettingRound(){
+ if(state.roundComplete||state.phase==="finished")return;
+ state.roundComplete=true;
+ state.turnTimer=null;
+ state.currentActor=-1;
+ if(activePlayers().length<=1){finishHand();return}
+ state.phase="feedback";
+ if(state.pot>0)setTimeout(sparkle,750);
+ updateBotDisplay();
+ $("decisionTitle").textContent="Betting round complete";
+ $("decisionText").textContent=state.heroFolded
+  ?"You folded. The remaining opponents will continue playing. Review the action log, then continue."
+  :"Every active player has responded to the latest action. Review the action log, then continue.";
+ $("feedback").className="feedback "+(state.heroFolded?"":"good");
+ if(state.heroFolded)$("feedback").innerHTML="<b>You folded.</b><br>Your committed hearts remain in the pot. The remaining players continue.";
+ else if(!$("feedback").innerHTML)$("feedback").innerHTML="<b>Betting round complete.</b><br>Every active player has responded to the latest action.";
+ if(state.heroFolded){
+  showActions([]);const token=state.turnToken;
+  state.turnTimer=setTimeout(()=>{if(token!==state.turnToken)return;state.turnTimer=null;continueHand()},1100);
+ }else showActions(["Continue"]);
+ if(state.street===3)updateShove();
+ updateStats();
+}
+function advanceTurn(){
+ if(state.phase!=="betting"||state.roundComplete)return;
+ if(state.turnTimer!==null)return;
+ if(activePlayers().length<=1){finishHand();return}
+ while(state.turnQueue.length&&(!isLivePlayer(state.turnQueue[0])||!state.players[state.turnQueue[0]].hearts))state.turnQueue.shift();
+ if(!state.turnQueue.length){completeBettingRound();return}
+ const actor=state.turnQueue.shift();
+ state.currentActor=actor;
+ if(actor===0){
+  state.phase="decision";
+  $("decisionTitle").textContent=["Pre-flop decision","Flop decision","Turn decision","River decision"][state.street]||"Your decision";
+  $("decisionText").textContent="It's your turn.";
+  updateHeroActions();
+  renderSeats(false);
+  updateBotDisplay();
+  Sound.play("click");
+  return;
+ }
+ const p=state.players[actor];
+ if(!p||p.folded||p.eliminated){
+  state.currentActor=-1;
+  advanceTurn();
+  return;
+ }
+ state.phase="bot-turn";
+ $("decisionTitle").textContent=`${p.name}'s turn`;
+ $("decisionText").textContent=`${p.name} is considering the action…`;
+ showActions([]);
+ renderSeats(false);
+ const token=state.turnToken;
+ state.turnTimer=setTimeout(()=>{
+  state.turnTimer=null;
+  if(token!==state.turnToken||state.phase!=="bot-turn"||state.currentActor!==actor)return;
+  if(!isLivePlayer(actor)){
+   state.currentActor=-1;state.phase="betting";advanceTurn();return;
+  }
+  const action=botDecision(p);
+  const result=applyPlayerAction(actor,action);
+  state.facingRaise=state.streetRaiseMade;
+  state.currentActor=-1;
+  state.phase="betting";
+  updateBotDisplay();
+  renderSeats(false);
+  if(activePlayers().length<=1){finishHand();return}
+  advanceTurn();
+ },600);
+}
+
+/* HAND FLOW */
+function resetGame(){
+ clearTurnController();
+ const n=Number($("playerCount").value);
+ state.players=Array.from({length:n},(_,i)=>({
+  name:i===0?"You":"Bot "+i,hole:[],folded:false,eliminated:false,status:"Ready",
+  hearts:Number($("startHearts").value),streetHeart:0,raisedThisStreet:false,raisedAnimation:false,totalCommitted:0
+ }));
+ state.button=-1;
+ state.lastPlayerCount=n;
+ state.handNo=0;
+ state.correct=0;
+ state.decisions=0;
+ state.pot=0;
+ state.gameOver=false;
+ state.heroFolded=false;
+ newHand();
+}
+function newHand(){
+ if(state.gameOver)return;
+ const n=Number($("playerCount").value);
+ if(state.lastPlayerCount!==n||!state.players.length){resetGame();return}
+ clearTurnController();
+ if(state.phase!=="finished"){state.players.forEach(p=>{p.hearts+=p.totalCommitted;p.totalCommitted=0})}
+ const survivors=state.players.filter(p=>p.hearts>0);
+ if(survivors.length<=1){
+  state.gameOver=true;finishTournament(survivors[0]||null);return;
+ }
+ state.button=state.button<0?0:(state.button+1)%n;
+ let safety=0;
+ while(state.players[state.button].hearts<=0&&safety++<n)state.button=(state.button+1)%n;
+ deck=shuffle(makeDeck());
+ Sound.play("shuffle");
+ state.players.forEach(p=>{
+  p.hole=[];
+  p.folded=p.hearts<=0;
+  p.eliminated=p.hearts<=0;
+  p.status=p.eliminated?"Eliminated":"In hand";
+  p.streetHeart=0;p.raisedThisStreet=false;p.raisedAnimation=false;p.totalCommitted=0;
+ });
+ for(let c=0;c<2;c++){
+  for(let i=0;i<n;i++){
+   if(!state.players[i].eliminated)state.players[i].hole.push(draw());
+  }
+ }
+ state.board=[];
+ state.street=0;
+ state.phase="betting";
+ state.heroFolded=false;
+ state.botActions=[];
+ state.streetActions=[];
+ state.actionOrder=[];
+ state.heroOrderIndex=-1;
+ state.facingRaise=false;
+ state.heroAction="";
+ state.pot=0;
+ state.streetRaiseMade=false;
+ state.roundComplete=false;
+ state.handNo++;
+ $("shoveAlert").classList.remove("active");
+ $("shoveAlert").textContent="";
+ $("feedback").className="feedback hidden";
+ $("feedback").innerHTML="";
+ $("botActions").classList.add("hidden");
+ $("bluffValue").textContent="Not evaluated";
+ $("bluffDetail").textContent="Bluff analysis appears after the flop.";
+ $("shoveValue").textContent="Not available";
+ $("shoveDetail").textContent="Shove recommendation appears after the river.";
+ $("tableRead").textContent="Pre-flop";
+ $("tableReadDetail").textContent="Waiting for the action to reach your position.";
+ $("tip").textContent="Strong starting hands and late position generally make decisions easier.";
+ $("decisionTitle").textContent="Pre-flop betting";
+ $("decisionText").textContent="The action is moving clockwise around the table.";
+ const blinds=blindPositions();
+ [blinds.small,blinds.big].forEach((s,k)=>{const p=state.players[s];if(p){commitHeart(p,k+1);p.status=`Blind ${p.totalCommitted}`}});
+ state.streetBet=2;state.winners=[];
+ state.players.forEach(p=>{p.aggr=false;p.raises??=0});
+ state.streetEquity=equityEstimate();
+ $("handName").textContent=handName(bestHand(state.players[0].hole));
+ $("handDetail").textContent=state.players[0].hole.map(c=>cardText(c)+c.s).join("  ");
+ updateEquity();updateBluff();
+ prepareBettingOrder();
+ render();
+ animateDealing();
+ setTimeout(()=>Sound.play("deal"),100);
+ setTimeout(()=>Sound.play("deal"),250);
+ if(activePlayers().length<=1){finishHand();return}
+ advanceTurn();
+}
+function choose(action){
+ if(state.phase!=="decision"||state.currentActor!==0||!legalActions().includes(action))return;
+ const rec=state.rec,correct=rec.acceptable.includes(action);
+ state.phase="processing";
+ [...$("actions").querySelectorAll("button")].forEach(b=>b.disabled=true);
+ applyPlayerAction(0,{Raise:"Raises",Call:"Calls",Check:"Checks",Fold:"Folds"}[action]);
+ state.heroAction=action;if(action==="Fold")state.heroFolded=true;
+ state.decisions++;if(correct)state.correct++;
+ Sound.play(correct?"correct":"wrong");animateCards(correct);renderSeats(false);animateHeroSeat(correct);
+ const msg=`${correct?"✓ Good decision":"✕ Coach prefers "+rec.best}. ${rec.reason}`;
+ blurb(correct?`✓ Good ${action.toLowerCase()}`:`✕ Better: ${rec.best.toLowerCase()}`);$("feedback").className="feedback "+(correct?"good":"bad");$("feedback").textContent=msg;
+ updateStats();updateBotDisplay();
+ if(activePlayers().length<=1){finishHand();return}
+ state.phase="betting";
+ $("decisionTitle").textContent="Betting in progress";
+ $("decisionText").textContent="The remaining players are responding.";
+ advanceTurn();
+}
+function startNextStreet(){
+ if(state.street===0){
+  state.board.push(draw(),draw(),draw());state.street=1;
+ }else if(state.street===1){
+  state.board.push(draw());state.street=2;
+ }else if(state.street===2){
+  state.board.push(draw());state.street=3;
+ }else{
+  finishHand();return false;
+ }
+ return true;
+}
+function continueHand(){
+ if(state.phase!=="feedback")return;
+ if(activePlayers().length<=1){finishHand();return}
+ $("feedback").className="feedback hidden";
+ $("feedback").innerHTML="";
+ $("botActions").classList.add("hidden");
+ if(!startNextStreet())return;
+ Sound.play("shuffle");
+ state.players.forEach(p=>{if(!p.folded&&!p.eliminated)p.status="In hand"});
+ resetStreetCommitments();
+ state.phase="betting";
+ state.currentActor=-1;
+ state.streetEquity=equityEstimate();
+ const score=bestHand([...state.players[0].hole,...state.board]);
+ $("handName").textContent=state.heroFolded?"You folded":handName(score);
+ $("handDetail").textContent=state.players[0].hole.map(c=>cardText(c)+c.s).join("  ")+"  |  "+state.board.map(c=>cardText(c)+c.s).join(" ");
+ updateEquity();updateBluff();
+ if(state.street===3)updateShove();
+ else{
+  $("shoveValue").textContent="Waiting for river";
+  $("shoveDetail").textContent="The river shove recommendation appears after the final community card.";
+  $("shoveAlert").classList.remove("active");
+ }
+ const tips={
+  1:"The flop changes the hand dramatically. Look for pairs, draws, and coordinated board cards.",
+  2:"The turn narrows the remaining possibilities. Reassess your equity after the new card.",
+  3:"The river is the final card. There are no more drawing opportunities."
+ };
+ $("tip").textContent=tips[state.street];
+ $("decisionTitle").textContent=["","Flop betting","Turn betting","River betting"][state.street];
+ prepareBettingOrder();
+ render();
+ animateNewCards();
+ setTimeout(()=>Sound.play("flip"),100);
+ if(activePlayers().length<=1){finishHand();return}
+ $("decisionText").textContent=state.heroFolded
+  ?"You folded. The remaining opponents continue through the hand."
+  :"The action is moving clockwise around the table.";
+ advanceTurn();
+}
+
+/* POT AWARD AND SHOWDOWN */
+function handWinners(contenders){
+ if(!contenders.length)return [];
+ const ranked=contenders.map(p=>({p,score:bestHand([...p.hole,...state.board])}));
+ let best=ranked[0].score;
+ for(const x of ranked)if(compare(x.score,best)>0)best=x.score;
+ return ranked.filter(x=>compare(x.score,best)===0);
+}
+function awardPot(){
+ if(state.pot<=0)return {summary:"No hearts were committed.",winners:[]};
+ const contributors=state.players.filter(p=>p.totalCommitted>0);
+ const levels=[...new Set(contributors.map(p=>p.totalCommitted))].sort((a,b)=>a-b);
+ let previous=0,summary=[],awarded=0,overallWinners=[];
+ for(const level of levels){
+  const layerContributors=contributors.filter(p=>p.totalCommitted>=level);
+  const amount=(level-previous)*layerContributors.length;
+  previous=level;
+  if(!amount)continue;
+  let eligible=layerContributors.filter(p=>!p.folded&&!p.eliminated);
+  if(!eligible.length)eligible=activePlayers();
+  const winners=handWinners(eligible);
+  if(!winners.length)continue;
+  const share=Math.floor(amount/winners.length),remainder=amount%winners.length;
+  winners.forEach((w,i)=>{w.p.hearts+=share+(i===0?remainder:0)});
+  awarded+=amount;
+  overallWinners.push(...winners.map(w=>w.p));
+  summary.push(`${winners.map(w=>w.p.name).join(" / ")} collect ${amount} heart${amount===1?"":"s"}`);
+ }
+ state.pot=Math.max(0,state.pot-awarded);
+ if(state.pot>0){
+  const remaining=activePlayers();
+  if(remaining.length){
+   remaining[0].hearts+=state.pot;
+   summary.push(`${remaining[0].name} receives ${state.pot} unmatched heart(s)`);
+  }
+  state.pot=0;
+ }
+ updatePot();
+ state.players.forEach(p=>{
+  if(p.hearts<=0){
+   p.hearts=0;p.eliminated=true;p.folded=true;p.status="Eliminated";
+  }
+ });
+ return {summary:summary.join("; ")||"Pot awarded.",winners:[...new Set(overallWinners)]};
+}
+function finishHand(){
+ if(state.phase==="finished"&&state.roundComplete)return;
+ clearTurnController();
+ state.phase="finished";
+ state.roundComplete=true;
+ Sound.play("showdown");
+ const contenders=activePlayers();
+ let result;
+ if(contenders.length)result=awardPot();
+ else{
+  result={summary:"No active player remained to claim the pot.",winners:[]};
+  state.pot=0;updatePot();
+ }
+ const heroScore=state.players[0].hole?.length?bestHand([...state.players[0].hole,...state.board]):[0];
+ const heroWon=result.winners.includes(state.players[0]);
+ state.winners=result.winners;
+ state.winLabels=state.players.map(p=>result.winners.includes(p)?(contenders.length>1?handName(bestHand([...p.hole,...state.board])):"All folded"):"");
+ if(result.winners.length)blurb(`♛ ${result.winners.map(p=>p.name).join(" & ")} · ${contenders.length>1?handName(handWinners(contenders)[0].score):"all folded"}`);
+ if(state.heroFolded){
+  $("handName").textContent="You folded";
+  $("handDetail").textContent="Your committed hearts remained in the pot.";
+ }else{
+  $("handName").textContent=handName(heroScore);
+  $("handDetail").textContent=heroWon?"You collected hearts from the pot.":"Showdown complete.";
+ }
+ $("feedback").className="feedback good";
+ $("feedback").innerHTML=`<b>${state.heroFolded?"Hand complete":"Showdown"}</b><br>${result.summary}<br><b>Heart balances:</b> ${state.players.map(p=>`${p.name}: ♥ × ${p.hearts}`).join(" · ")}`;
+ renderSeats(true);
+ renderBoard();
+ result.winners.forEach(w=>flyChips(state.players.indexOf(w),6,true));
+ if(heroWon){Sound.play("win");animateTable()}
+ $("decisionTitle").textContent="Hand complete";
+ $("decisionText").textContent="Hearts carry over to the next hand. Players with zero hearts are eliminated.";
+ showActions(["Deal New Hand"]);
+ $("botActions").classList.add("hidden");
+ updateStats();
+ const alive=state.players.filter(p=>p.hearts>0);
+ if(state.players[0].hearts<=0){
+  state.gameOver=true;
+  Sound.play("eliminate");
+  finishTournament(alive.length===1?alive[0]:null);
+  return;
+ }
+ if(alive.length<=1){
+  state.gameOver=true;
+  finishTournament(alive[0]||null);
+ }
+}
+function finishTournament(winner){
+ clearTurnController();
+ state.phase="finished";
+ state.gameOver=true;
+ $("decisionTitle").textContent="Game over";
+ $("decisionText").textContent=winner?(winner===state.players[0]?"You are the last player standing. Tournament victory!":`${winner.name} is the last player standing.`):"No players remain.";
+ $("feedback").className="feedback good";
+ $("feedback").innerHTML=winner?`<b>${winner===state.players[0]?"♛ YOU WIN THE GAME":"GAME OVER"}</b><br>${winner.name} is the last player with hearts remaining.`:"You have been eliminated. Start a new game to play again.";
+ showActions(["New Game"]);
+ $("shoveAlert").classList.remove("active");
+ renderSeats(true);
+ if(winner===state.players[0]){Sound.play("win");animateTable()}
+}
+
+/* SOUND SETTINGS */
+const Music={on:true,volume:.35,timer:null,step:0,next:0,gain:null,
+ chords:[[62,65,69,72],[59,65,69,74],[60,64,67,71],[61,64,67,69]],
+ walk:[38,41,45,44, 43,47,50,47, 36,40,43,46, 45,43,40,37],
+ melody:[[0,81],[3,77],[5,74],[10,79],[11,77],[13,71],[16,76],[19,79],[21,83],[22,81],[26,73],[29,76]],
+ note(midi,t,len,type,vol){const c=Sound.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=440*2**((midi-69)/12);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(this.gain);o.start(t);o.stop(t+len)},
+ brush(t,vol){const c=Sound.ctx,b=c.createBuffer(1,c.sampleRate*.09,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="highpass";f.frequency.value=6000;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(this.gain);s.start(t)},
+ start(){
+  if(!this.on||this.timer)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!Sound.ctx)Sound.ctx=new AC();Sound.ctx.resume();
+  this.gain=Sound.ctx.createGain();this.gain.gain.value=this.volume;this.gain.connect(Sound.ctx.destination);
+  this.next=Sound.ctx.currentTime+.1;
+  this.timer=setInterval(()=>{
+   if(this.next<Sound.ctx.currentTime)this.next=Sound.ctx.currentTime+.05;
+   while(this.next<Sound.ctx.currentTime+.3){
+    const i=this.step%32,bar=i/8|0,beat=i%8,t=this.next;
+    if(!(beat%2)){this.note(this.walk[bar*4+beat/2],t,.42,"triangle",.34);this.brush(t,.08)}
+    if(beat===2||beat===6){this.chords[bar].forEach(n=>this.note(n,t,.28,"sine",.07));this.brush(t,.16)}
+    if(beat===3||beat===7)this.brush(t,.07);
+    this.melody.filter(m=>m[0]===i).forEach(([,n])=>{this.note(n,t,.8,"sine",.17);this.note(n+12,t,.25,"sine",.04)});
+    if(i===31)[96,100,103].forEach((n,k)=>this.note(n,t+k*.05,.2,"sine",.05));
+    this.next+=beat%2?.19:.34;this.step++;
+   }
+  },80);
+ },
+ stop(){clearInterval(this.timer);this.timer=null;if(this.gain){this.gain.disconnect();this.gain=null}}
+};
+function setupMusic(menu){
+ const row=document.createElement("div");row.className="sound-control";
+ row.innerHTML='<button type="button" class="secondary">♪ Music ON</button><label>Vol.</label><input type="range" min="0" max="100" value="35" aria-label="Music volume">';
+ menu.querySelector(".controls").appendChild(row);
+ const [b,,v]=row.children;
+ b.onclick=()=>{Music.on=!Music.on;b.textContent=Music.on?"♪ Music ON":"♪ Music OFF";Music.on?Music.start():Music.stop()};
+ v.oninput=()=>{Music.volume=v.value/100;if(Music.gain)Music.gain.gain.value=Music.volume};
+ $("startGame").addEventListener("click",()=>Music.start());
+ document.addEventListener("visibilitychange",()=>document.hidden?Music.stop():$("homeScreen").classList.contains("hidden")&&Music.start());
+}
+function setupSound(){
+ $("soundToggle").addEventListener("click",()=>{
+  Sound.enabled=!Sound.enabled;
+  $("soundToggle").textContent=Sound.enabled?"♫ Sound ON":"♫ Sound OFF";
+  $("soundToggle").classList.toggle("secondary",!Sound.enabled);
+  if(Sound.enabled){Sound.init();Sound.play("correct")}
+ });
+ $("soundVolume").addEventListener("input",e=>{
+  Sound.volume=Number(e.target.value)/100;
+  if(Sound.volume>0&&Sound.enabled)Sound.init();
+ });
+}
+
+/* EVENT WIRING */
+function start(){
+ const g=$("gameScreen"),make=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html||"";return e};
+ const bar=make("div","topbar",'<button class="secondary" aria-label="Menu">☰</button><span>♠ HOLD’EM TRAINER</span><button class="secondary" id="gameHome" aria-label="Return to home">⌂ Home</button>');
+ const menu=make("div","sheet hidden",'<button class="secondary close">✕</button><h3>Settings</h3>');
+ const note=g.querySelector(".note"),grids=[...g.querySelectorAll(".info-grid")],panel=g.querySelector(".action-panel");
+ menu.append(g.querySelector(".topgrid"),$("newGame"),$("dealerStatus").closest(".panel"),note);
+ const dock=make("div",""),win=make("div","");dock.id="dock";win.id="window";
+ const acts=$("actions"),tip=$("blurb");
+ const mini=make("button","secondary hidden","▾ Minimize");mini.id="mini";
+ let lastTap=0;
+ const size=big=>{win.classList.toggle("big",big);mini.classList.toggle("hidden",!big)};
+ win.addEventListener("click",()=>{const now=Date.now();if(now-lastTap<350)size(true);lastTap=now});
+ mini.onclick=()=>size(false);win.append(...grids,panel);dock.append(tip,acts,mini,win);g.append(dock,menu);g.prepend(bar);
+ bar.firstElementChild.onclick=()=>menu.classList.toggle("hidden");
+ setupMusic(menu);
+ g.addEventListener("click",e=>{if(e.target.closest(".close,#newGame,#newHand"))menu.classList.add("hidden")});
+ $("startGame").addEventListener("click",()=>{
+  Sound.init();
+  Sound.play("click");
+  $("homeScreen").classList.add("hidden");
+  $("gameScreen").classList.remove("hidden");
+  resetGame();
+ });
+ $("startHearts").addEventListener("input",e=>{$("heartsOut").textContent=e.target.value});
+ $("newGame").addEventListener("click",()=>{Sound.play("click");resetGame()});
+ $("newHand").addEventListener("click",()=>{Sound.play("click");newHand()});
+ $("playerCount").addEventListener("change",()=>{
+  if(state.phase!=="idle")resetGame();
+ });
+ $("actions").addEventListener("click",event=>{
+  const btn=event.target instanceof Element?event.target.closest("button[data-action]"):null;
+  if(!btn||btn.disabled||!$("actions").contains(btn))return;
+  Sound.init();
+  const action=btn.getAttribute("data-action");
+  if(action==="Continue"){Sound.play("click");continueHand()}
+  else if(action==="Deal New Hand"){Sound.play("click");newHand()}
+  else if(action==="New Game"||action==="Start"){Sound.play("click");resetGame()}
+  else if(["Call","Raise","Check","Fold"].includes(action))choose(action);
+ });
+ render();
+}
+start();
+</script>
+<div id="statsScreen" class="hidden">
+<div class="topbar"><button class="secondary" id="statsHome">⌂ Home</button><span>CARD STATS</span><span style="width:70px"></span></div>
+<div id="strength" aria-live="polite"><b>–</b><span>Overall hand strength</span><i><em></em></i></div>
+<div class="pick" id="pick"></div><div id="chosen"></div><div id="results" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const picks=[{},{}],VALUES=["–",2,3,4,5,6,7,8,9,10,"J","Q","K","A"];let run=0;
+$("pick").innerHTML=picks.map((_,i)=>`<div><h3>CARD ${i+1}</h3><div class="suits">${SUITS.map(s=>`<button type="button" data-s="${s}" class="${s==="♥"||s==="♦"?"red":""}">${s}</button>`).join("")}</div><div class="wheel" aria-label="Card ${i+1} value"><div class="pad"></div>${VALUES.map(v=>`<div>${v}</div>`).join("")}<div class="pad"></div></div></div>`).join("");
+[...$("pick").children].forEach((col,i)=>{
+ const wheel=col.querySelector(".wheel");let t,at=0;
+ col.querySelector(".suits").onclick=e=>{const b=e.target.closest("button");if(!b)return;picks[i].s=b.dataset.s;[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));Sound.play("click");update()};
+ wheel.onscroll=()=>{const k=Math.round(wheel.scrollTop/44);if(k!==at){at=k;Sound.tone(1900,.03,"square",.07)}clearTimeout(t);t=setTimeout(()=>{const n=Math.round(wheel.scrollTop/44),r=n>0?n+1:0;if(r!==picks[i].r){picks[i].r=r;update()}},120)};
+ wheel.onclick=e=>{const n=[...wheel.children].indexOf(e.target)-1;if(n>=0&&n<VALUES.length)wheel.scrollTo({top:n*44,behavior:"smooth"})};
+});
+const row=(a,b)=>`<div class="odds"><span>${a}</span><b>${b}</b></div>`,box=(t,body)=>`<div class="box"><h3 style="margin:0 0 6px;font-size:12px;color:var(--gold)">${t}</h3>${body}</div>`;
+function simulate(hole,rivals,trials){
+ const un=makeDeck().filter(c=>!hole.some(k=>k.r===c.r&&k.s===c.s)),made=Array(9).fill(0);let win=0,tie=0;
+ for(let t=0;t<trials;t++){
+  const d=[...un],take=()=>d.splice(Math.random()*d.length|0,1)[0],board=[take(),take(),take(),take(),take()];
+  const mine=bestHand([...hole,...board]);made[mine[0]]++;let lost=false,tied=false;
+  for(let i=0;i<rivals;i++){const c=compare(bestHand([take(),take(),...board]),mine);if(c>0){lost=true;break}if(!c)tied=true}
+  if(!lost)tied?tie++:win++;
+ }
+ return {win:win/trials*100,tie:tie/trials*100,made:made.map(v=>v/trials*100)};
+}
+function update(){
+ const id=++run,[a,b]=picks,meter=$("strength");
+ meter.querySelector("b").textContent="–";meter.querySelector("em").style.width="0";
+ $("chosen").innerHTML=picks.map(p=>p.r&&p.s?cardHTML(p):cardHTML()).join("");
+ if(!(a.r&&a.s&&b.r&&b.s)){$("results").innerHTML='<p class="sub" style="text-align:center">Pick a suit and value for both cards.</p>';return}
+ if(a.r===b.r&&a.s===b.s){$("results").innerHTML='<p style="text-align:center">That is the same card twice. Change one.</p>';return}
+ const hole=[a,b],pair=a.r===b.r,suited=a.s===b.s,gap=Math.abs(a.r-b.r)-1,pts=chen(hole),deck=makeDeck();
+ let better=0,same=0;for(let i=0;i<52;i++)for(let j=i+1;j<52;j++){const x=chen([deck[i],deck[j]]);if(x>pts)better++;else if(x===pts)same++}
+ const strength=Math.round((1326-better-same/2)/13.26);
+ meter.querySelector("b").textContent=strength+"%";meter.querySelector("em").style.width=strength+"%";
+ const tip=pts>=10?"Premium: raise from any position.":pts>=8?"Strong: raise, or call a raise.":pts>=6?"Playable: best in late position.":pts>=5?"Marginal: play only if it's cheap.":"Weak: usually fold.";
+ const pct=x=>x.toFixed(1)+"%";
+ const flop=pair?row("Flop a set or better","11.8%"):row("Flop a pair using your cards","about 32%")+(suited?row("Flop a flush draw","10.9%")+row("Flop a flush","0.8%"):"");
+ const head=box("STARTING HAND",row("Type",pair?"Pocket pair":(suited?"Suited":"Offsuit")+(gap===0?" connectors":""))+row("Strength score",pts+" / 20")+row("Rank by score","Top "+Math.max(1,Math.round((better+1)/13.26))+"%")+`<p style="margin:6px 0 0">${tip}</p>`)+box("ON THE FLOP",flop);
+ $("results").innerHTML=head+box("WIN CHANCE TO THE RIVER","Calculating…");
+ const wins=[];let made,n=1;
+ const step=()=>{
+  if(id!==run)return;
+  const r=simulate(hole,n,4000);if(n===1)made=r.made;
+  wins.push(row(`vs ${n} opponent${n>1?"s":""}`,`${pct(r.win)} win · ${pct(r.tie)} tie`));
+  $("results").innerHTML=head+box("WIN CHANCE TO THE RIVER",wins.join("")+(n<5?"Calculating…":""))+box("YOUR HAND BY THE RIVER",made.map((v,i)=>v?row(HAND_NAMES[i],pct(v)):"").join(""));
+  if(++n<=5)setTimeout(step,30);
+ };
+ setTimeout(step,30);
+}
+const show=id=>{["homeScreen","gameScreen","statsScreen"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)};
+$("openStats").onclick=()=>{Sound.init();Sound.play("click");show("statsScreen");update()};
+$("statsHome").onclick=()=>{run++;show("homeScreen")};
+$("gameHome").onclick=()=>{clearTurnController();state.phase="idle";$("blurb").classList.remove("on");document.querySelector("#gameScreen .sheet").classList.add("hidden");show("homeScreen")};
+$("startGame").addEventListener("click",()=>window.scrollTo(0,0));
+})();
+</script>
+</body>
+</html>
